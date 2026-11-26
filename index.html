@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123b2a">
+    <meta name="description" content="A visual concept for a Benguet State University student portal.">
+    <title>Student Portal — Benguet State University</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h7M8 10h7"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 7h13.5a2.5 2.5 0 0 1 0 5H16"/><circle cx="16.5" cy="9.5" r=".6"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+      <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 15-6v14L3 13zM18 10h2.5a2.5 2.5 0 0 1 0 5H18M5 14l2 6h4l-2-4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1zM14 3.5V8h4M8 12h8M8 16h8"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-9 0-15 3-15 10a6 6 0 0 0 6 6c7 0 10-7 9-16Z"/><path d="M4 21c3-5 7-8 12-11"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+          <a class="brand-lockup" href="#" aria-label="Benguet State University portal home" data-module="Dashboard">
+            <img class="brand-seal" src="https://bsu.edu.ph/wp-content/uploads/2024/08/cropped-cropped-bsubp.png" alt="Benguet State University logo">
+            <span class="brand-copy">
+              <span class="brand-name">Benguet State<br>University</span>
+              <span class="brand-subtitle">STUDENT PORTAL</span>
+            </span>
+          </a>
+          <button class="icon-button sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation">
+            <svg class="icon"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="nav-caption">STUDENT SPACE</div>
+        <nav class="primary-nav">
+          <button class="nav-link is-active" type="button" data-module="Dashboard" aria-current="page">
+            <svg class="icon"><use href="#i-grid"></use></svg><span>Dashboard</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Student profile">
+            <svg class="icon"><use href="#i-user"></use></svg><span>Student profile</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Enrollment">
+            <svg class="icon"><use href="#i-book"></use></svg><span>Enrollment</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Academic records">
+            <svg class="icon"><use href="#i-file"></use></svg><span>Academic records</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Class schedule">
+            <svg class="icon"><use href="#i-calendar"></use></svg><span>Class schedule</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Grades">
+            <svg class="icon"><use href="#i-chart"></use></svg><span>Grades</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Assessment & payments">
+            <svg class="icon"><use href="#i-wallet"></use></svg><span>Assessment &amp; payments</span>
+          </button>
+        </nav>
+
+        <div class="nav-caption nav-caption-spaced">CAMPUS</div>
+        <nav class="primary-nav" aria-label="Campus modules">
+          <button class="nav-link" type="button" data-module="Announcements">
+            <svg class="icon"><use href="#i-megaphone"></use></svg><span>Announcements</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Student services">
+            <svg class="icon"><use href="#i-leaf"></use></svg><span>Student services</span>
+          </button>
+          <button class="nav-link" type="button" data-module="Document requests">
+            <svg class="icon"><use href="#i-file"></use></svg><span>Document requests</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-note">
+          <span class="note-icon"><svg class="icon"><use href="#i-sun"></use></svg></span>
+          <p>Rooted in the highlands.<br><strong>Growing through knowledge.</strong></p>
+        </div>
+        <button class="nav-link settings-link" type="button" data-module="Account settings">
+          <svg class="icon"><use href="#i-settings"></use></svg><span>Account settings</span>
+        </button>
+        <div class="sidebar-footer">LA TRINIDAD, BENGUET <span>•</span> PHILIPPINES</div>
+      </aside>
+
+      <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+      <div class="main-frame">
+        <header class="topbar">
+          <div class="topbar-start">
+            <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+              <svg class="icon"><use href="#i-menu"></use></svg>
+            </button>
+            <img class="mobile-brand-seal" src="https://bsu.edu.ph/wp-content/uploads/2024/08/cropped-cropped-bsubp.png" alt="">
+            <div class="topbar-context">
+              <span class="institution-label">BENGUET STATE UNIVERSITY</span>
+              <span class="portal-label">Student portal <span class="context-divider">/</span> Overview</span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <label class="search-box">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input id="portal-search" type="search" placeholder="Search this page" aria-label="Search visible page">
+              <kbd>/</kbd>
+            </label>
+            <div class="action-wrap">
+              <button class="icon-button notification-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover">
+                <svg class="icon"><use href="#i-bell"></use></svg><span class="notification-dot"></span>
+              </button>
+              <section class="popover notification-popover" id="notification-popover" aria-label="Notifications" hidden>
+                <div class="popover-heading"><div><strong>Notifications</strong><span>Student account connection required</span></div></div>
+                <div class="notification-empty"><span class="empty-state-icon"><svg class="icon"><use href="#i-bell"></use></svg></span><strong>No live notifications</strong><p>Sign-in and notification services are not connected in this concept.</p></div>
+                <a class="popover-public-link" href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU news <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              </section>
+            </div>
+            <span class="topbar-rule"></span>
+            <div class="action-wrap">
+              <button class="profile-button" id="profile-button" type="button" aria-expanded="false" aria-controls="profile-popover">
+                <span class="avatar">BS</span>
+                <span class="profile-copy"><strong>Student portal</strong><small>Account connection required</small></span>
+                <span class="profile-chevron">⌄</span>
+              </button>
+              <section class="popover profile-popover" id="profile-popover" aria-label="Account options" hidden>
+                <strong>Account access</strong>
+                <p>Authentication is not part of this standalone concept.</p>
+                <button type="button" data-module="Account settings">View account settings</button>
+                <a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Official BSU website <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+              </section>
+            </div>
+          </div>
+        </header>
+
+        <main class="content" id="main-content">
+          <div class="prototype-banner" role="note">
+            <span class="prototype-indicator"></span>
+            <span><strong>Visual concept</strong> · No student records displayed · Not connected to BSU systems</span>
+            <a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+          </div>
+
+          <div id="dashboard-view">
+          <section class="welcome-row" aria-labelledby="welcome-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> BENGUET STATE UNIVERSITY · STUDENT SPACE</div>
+              <h1 id="welcome-heading">Welcome to your portal<span class="heading-period">.</span></h1>
+              <p class="welcome-summary">Your university services and academic information, together in one place.</p>
+            </div>
+            <div class="term-pill"><span class="term-dot"></span><span><small>STUDENT ACCOUNT</small><strong>Connect existing sign-in to continue</strong></span></div>
+          </section>
+
+          <section class="feature-grid" aria-label="Academic overview">
+            <article class="status-feature searchable" data-searchable="academic status standing">
+              <div class="feature-topline"><span class="feature-kicker">ACADEMIC SNAPSHOT</span><span class="sample-chip">PORTAL LINK REQUIRED</span></div>
+              <div class="status-layout">
+                <div class="status-copy">
+                  <p class="status-label">ACADEMIC OVERVIEW</p>
+                  <h2>Your studies,<br>in focus<span class="gold-period">.</span></h2>
+                  <p class="status-description">Connect the university student information system to view your academic standing and enrollment details.</p>
+                  <button class="button button-light" type="button" data-module="Academic records">View academic records <svg class="icon"><use href="#i-chevron"></use></svg></button>
+                </div>
+                <div class="status-seal" aria-hidden="true">
+                  <span class="seal-ring">BSU <i>•</i> LA TRINIDAD <i>•</i> </span>
+                  <span class="seal-core"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+                  <span class="seal-year">1969</span>
+                </div>
+              </div>
+              <div class="feature-bottom"><span>Student account data is not shown</span><span class="feature-bottom-right"><span class="small-status-dot"></span> Secure sign-in required</span></div>
+            </article>
+
+            <article class="next-step-card searchable" data-searchable="enrollment next step requirements">
+              <div class="section-topline"><span class="feature-kicker">YOUR NEXT STEP</span><span class="step-index">STUDENT SERVICES</span></div>
+              <div class="step-illustration" aria-hidden="true"><div class="step-orbit orbit-one"></div><div class="step-orbit orbit-two"></div><span class="step-book"><svg class="icon"><use href="#i-book"></use></svg></span><span class="step-sparkle">✳</span></div>
+              <h2>Ready for what’s next?</h2>
+              <p>Review enrollment steps and requirements through the official student system.</p>
+              <button class="text-link" type="button" data-module="Enrollment">View enrollment <svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
+              <span class="card-footnote">Existing enrollment route required</span>
+            </article>
+          </section>
+
+          <section class="metrics-grid" aria-label="Student summary">
+            <article class="metric-card searchable" data-searchable="units enrolled credits"><div class="metric-heading"><span>Units enrolled</span><span class="metric-icon"><svg class="icon"><use href="#i-book"></use></svg></span></div><div class="metric-value">— <span>units</span></div><div class="metric-detail"><span class="metric-dash"></span>Available after sign-in</div></article>
+            <article class="metric-card searchable" data-searchable="completed courses academic progress"><div class="metric-heading"><span>Courses completed</span><span class="metric-icon"><svg class="icon"><use href="#i-check"></use></svg></span></div><div class="metric-value">— <span>courses</span></div><div class="metric-detail"><span class="metric-dash"></span>Available after sign-in</div></article>
+            <article class="metric-card searchable" data-searchable="grade average academic"><div class="metric-heading"><span>Term average</span><span class="metric-icon"><svg class="icon"><use href="#i-chart"></use></svg></span></div><div class="metric-value">— <span>GPA/GWA</span></div><div class="metric-detail"><span class="metric-dash"></span>Official records only</div></article>
+            <article class="metric-card metric-card-accent searchable" data-searchable="payments balance assessment"><div class="metric-heading"><span>Account balance</span><span class="metric-icon"><svg class="icon"><use href="#i-wallet"></use></svg></span></div><div class="metric-value">— <span>PHP</span></div><div class="metric-detail"><span class="metric-dash"></span>No finance data connected</div></article>
+          </section>
+
+          <section class="dashboard-grid" aria-label="Campus updates and services">
+            <div class="dashboard-main-column">
+              <section class="panel calendar-panel searchable" data-searchable="upcoming calendar academic activities examination schedule">
+                <div class="panel-header">
+                  <div><span class="eyebrow-small">PLAN AHEAD</span><h2>On the horizon</h2></div>
+                  <span class="panel-label">LIVE DATA NOT CONNECTED</span>
+                </div>
+                <div class="module-empty compact-empty"><span class="empty-state-icon"><svg class="icon"><use href="#i-calendar"></use></svg></span><strong>Your schedule will appear here</strong><p>No class or academic calendar data is connected in this concept.</p></div>
+              </section>
+
+              <section class="panel announcements-panel searchable" data-searchable="announcements university news benguet state">
+                <div class="panel-header">
+                  <div><span class="eyebrow-small">FROM THE UNIVERSITY</span><h2>Latest from BSU</h2></div>
+                  <a class="subtle-link" href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">All university news <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+                </div>
+                <a class="news-feature" href="https://bsu.edu.ph/bsu-gad-conducts-seminar-on-gender-based-violence/" target="_blank" rel="noreferrer">
+                  <span class="news-date-block"><strong>24</strong><span>NOV<br>2026</span></span>
+                  <span class="news-copy"><span class="news-category">UNIVERSITY NEWS</span><strong>BSU GAD conducts seminar on gender-based violence</strong><span class="news-excerpt">A university initiative promoting awareness and prevention through campus engagement.</span></span>
+                  <span class="news-arrow"><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+                </a>
+                <a class="news-feature news-feature-secondary" href="https://bsu.edu.ph/upao-leads-bsu-brandbook-workshop/" target="_blank" rel="noreferrer">
+                  <span class="news-date-block"><strong>18</strong><span>NOV<br>2026</span></span>
+                  <span class="news-copy"><span class="news-category">UNIVERSITY NEWS</span><strong>UPAO leads BSU brand book workshop</strong><span class="news-excerpt">Read the update from the University Public Affairs Office.</span></span>
+                  <span class="news-arrow"><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+                </a>
+              </section>
+            </div>
+
+            <div class="dashboard-side-column">
+              <section class="panel services-panel searchable" data-searchable="quick access student services documents records payments">
+                <div class="panel-header">
+                  <div><span class="eyebrow-small">HERE WHEN YOU NEED IT</span><h2>Student services</h2></div>
+                </div>
+                <div class="service-list">
+                  <button class="service-link" type="button" data-module="Document requests"><span class="service-icon service-icon-gold"><svg class="icon"><use href="#i-file"></use></svg></span><span class="service-copy"><strong>Request a document</strong><small>Transcript, certificate &amp; more</small></span><svg class="icon service-chevron"><use href="#i-chevron"></use></svg></button>
+                  <button class="service-link" type="button" data-module="Assessment & payments"><span class="service-icon service-icon-green"><svg class="icon"><use href="#i-wallet"></use></svg></span><span class="service-copy"><strong>Assessment &amp; payments</strong><small>View account details</small></span><svg class="icon service-chevron"><use href="#i-chevron"></use></svg></button>
+                  <button class="service-link" type="button" data-module="Class schedule"><span class="service-icon service-icon-sage"><svg class="icon"><use href="#i-calendar"></use></svg></span><span class="service-copy"><strong>Class schedule</strong><small>Keep your week in view</small></span><svg class="icon service-chevron"><use href="#i-chevron"></use></svg></button>
+                  <button class="service-link" type="button" data-module="Student services"><span class="service-icon service-icon-cream"><svg class="icon"><use href="#i-leaf"></use></svg></span><span class="service-copy"><strong>Student support</strong><small>Explore campus resources</small></span><svg class="icon service-chevron"><use href="#i-chevron"></use></svg></button>
+                </div>
+                <p class="service-disclaimer">Module layouts are concepts; connect each item to its current portal route.</p>
+              </section>
+
+              <section class="activity-panel searchable" data-searchable="recent activity student profile grades payments sample">
+                <div class="panel-header">
+                  <div><span class="eyebrow-small">YOUR ACTIVITY</span><h2>Recently viewed</h2></div>
+                  <span class="sample-chip sample-chip-muted">NOT CONNECTED</span>
+                </div>
+                <div class="module-empty compact-empty"><span class="empty-state-icon"><svg class="icon"><use href="#i-clock"></use></svg></span><strong>Recent activity will appear here</strong><p>Account activity requires secure portal sign-in.</p></div>
+              </section>
+              </div>
+          </section>
+          </div>
+
+          <section class="module-view" id="module-view" aria-live="polite" hidden></section>
+
+          <footer class="page-footer">
+            <span>© Benguet State University <span class="footer-divider">·</span> La Trinidad, Benguet</span>
+            <span>Independent visual prototype <span class="footer-divider">·</span> Not an official BSU portal</span>
+          </footer>
+        </main>
+        <nav class="mobile-bottom-nav" aria-label="Quick navigation">
+          <button type="button" data-module="Dashboard" aria-current="page"><svg class="icon"><use href="#i-grid"></use></svg><span>Home</span></button>
+          <button type="button" data-module="Academic records"><svg class="icon"><use href="#i-book"></use></svg><span>Academics</span></button>
+          <button type="button" data-module="Class schedule"><svg class="icon"><use href="#i-calendar"></use></svg><span>Schedule</span></button>
+          <button type="button" data-module="Announcements"><svg class="icon"><use href="#i-megaphone"></use></svg><span>News</span></button>
+          <button type="button" data-module="Student profile"><svg class="icon"><use href="#i-user"></use></svg><span>Profile</span></button>
+        </nav>
+      </div>
+    </div>
+
+    <nav class="page-scroll-controls" aria-label="Page scrolling">
+      <button class="page-scroll-button" id="scroll-page-up" type="button" aria-label="Scroll to top" title="Scroll to top" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-up"></use></svg>
+      </button>
+      <button class="page-scroll-button" id="scroll-page-down" type="button" aria-label="Scroll to bottom" title="Scroll to bottom">
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </button>
+    </nav>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
