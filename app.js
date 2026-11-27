@@ -150,7 +150,8 @@ function renderDashboard() {
     <section class="feature-grid" aria-label="Academic overview">
       <article class="status-feature searchable" data-searchable="academic status enrolled ${escapeHTML(student.status)}">
         <div class="feature-topline"><span class="feature-kicker">ACADEMIC SNAPSHOT</span><span class="sample-chip">DEMO DATA</span></div>
-        <div class="status-layout"><div class="status-copy"><p class="status-label">ENROLLMENT STATUS</p><h2>${student.status === "Fully enrolled" ? "Enrolled" : escapeHTML(student.status)}<br>for this term<span class="gold-period">.</span></h2>
+        <div class="status-layout"><figure class="status-id-portrait"><img src="assets/alexandra-mae-santos-demo-portrait.png" width="146" height="205" alt="Fictional portrait of ${escapeHTML(student.name)}; not an official university ID."><figcaption>DEMO DATA · NOT OFFICIAL</figcaption></figure>
+          <div class="status-copy"><p class="status-label">ENROLLMENT STATUS</p><h2>${student.status === "Fully enrolled" ? "Enrolled" : escapeHTML(student.status)}<br>for this term<span class="gold-period">.</span></h2>
           <p class="status-description">${escapeHTML(student.program)} · ${escapeHTML(student.yearLevel)}. Your sample course registration and academic summary are ready to review.</p>
           <div class="status-student-id"><span>STUDENT ID</span><strong>${escapeHTML(student.id)}</strong></div>
           <button class="button button-light" type="button" data-module="Enrollment">View enrollment ${icon("chevron")}</button></div>
