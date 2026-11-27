@@ -1,3 +1,4 @@
+const data = window.BSU_DEMO_DATA;
 const sidebar = document.querySelector("#sidebar");
 const scrim = document.querySelector("#sidebar-scrim");
 const menuButton = document.querySelector("#menu-button");
@@ -14,117 +15,56 @@ const profilePopover = document.querySelector("#profile-popover");
 const dashboardView = document.querySelector("#dashboard-view");
 const moduleView = document.querySelector("#module-view");
 const pageTitle = document.querySelector(".portal-label");
-const pages = {
-  "Dashboard": {
-    icon: "grid",
-    category: "STUDENT SPACE",
-    description: "A starting point for your university services and academic information."
-  },
-  "Student profile": {
-    icon: "user",
-    category: "STUDENT SPACE",
-    description: "Review personal, contact and academic information maintained by the university."
-  },
-  "Enrollment": {
-    icon: "book",
-    category: "ACADEMIC SERVICES",
-    description: "Enrollment details, requirements and registration history from the existing student system."
-  },
-  "Academic records": {
-    icon: "file",
-    category: "ACADEMIC SERVICES",
-    description: "Your official academic history, organized by term and course."
-  },
-  "Class schedule": {
-    icon: "calendar",
-    category: "ACADEMIC SERVICES",
-    description: "A clear daily and weekly view of your official class schedule."
-  },
-  "Grades": {
-    icon: "chart",
-    category: "ACADEMIC SERVICES",
-    description: "View posted grades and academic performance from official university records."
-  },
-  "Assessment & payments": {
-    icon: "wallet",
-    category: "STUDENT SERVICES",
-    description: "Review official assessments, account balances and recorded payments."
-  },
-  "Announcements": {
-    icon: "megaphone",
-    category: "CAMPUS",
-    description: "University news and updates, with student-specific notices available after sign-in."
-  },
-  "Student services": {
-    icon: "leaf",
-    category: "CAMPUS",
-    description: "A single, accessible entry point for the student services available through the portal."
-  },
-  "Document requests": {
-    icon: "file",
-    category: "STUDENT SERVICES",
-    description: "Request and track documents through the university's existing request workflow."
-  },
-  "Account settings": {
-    icon: "settings",
-    category: "ACCOUNT",
-    description: "Manage account information, security and notification preferences using the official account system."
-  }
-};
 
-const modules = {
-  "Student profile": [
-    ["Student identification", "Student number, profile image and identifying information held by the university."],
-    ["Contact information", "University-supported contact details and communication preferences."],
-    ["Academic information", "College, degree program and year level from your student record."]
-  ],
-  "Enrollment": [
-    ["Enrollment progress", "The current step and confirmation status from the official enrollment workflow."],
-    ["Requirements", "Requirements and clearances defined by the university for your enrollment period."],
-    ["Subject selection", "Available courses and subject selections supplied by the existing registration system."],
-    ["Enrollment history", "Previously confirmed registrations and official enrollment records."]
-  ],
-  "Academic records": [
-    ["Academic history", "Term-by-term course history and official record documents, where available."],
-    ["Course details", "Course code, title, credits and result from the student's official record."],
-    ["Academic standing", "Official standing and record actions supported by the existing portal."]
-  ],
-  "Class schedule": [
-    ["Daily schedule", "Class time, course, instructor and room for the selected date."],
-    ["Weekly calendar", "A responsive week view based on your registered classes."],
-    ["Schedule information", "Course and classroom details published by the university."]
-  ],
-  "Grades": [
-    ["Current term", "Posted course grades and their publication status."],
-    ["Previous terms", "Historical grades organized by academic term."],
-    ["Performance summary", "Official GPA/GWA information only where supplied by the student information system."]
-  ],
-  "Assessment & payments": [
-    ["Account summary", "Official assessed fees and any outstanding balance."],
-    ["Fee breakdown", "Itemized charges supplied by the university assessment system."],
-    ["Payment history", "Recorded transactions and payment statuses from the connected finance system."]
-  ],
-  "Announcements": [
-    ["University news", "Recent public updates published on the official Benguet State University website.", "news"],
-    ["Student notices", "Department or account-specific announcements, available after portal integration."]
-  ],
-  "Student services": [
-    ["Service directory", "Student services and contact information verified by the university."],
-    ["Support access", "Existing service applications and routes, retained during implementation."]
-  ],
-  "Document requests": [
-    ["Available documents", "Document types and eligibility provided by the official request service."],
-    ["Request form", "The current university request workflow, including its validation and submission states."],
-    ["Request history", "Processing progress and download actions for submitted requests."]
-  ],
-  "Account settings": [
-    ["Profile preferences", "Account and display preferences supported by the existing portal."],
-    ["Password & security", "Secure account management handled by the existing authentication service."],
-    ["Notifications", "Delivery preferences for notifications provided by the portal."]
-  ]
+const pages = {
+  Dashboard: { icon: "grid", category: "STUDENT SPACE", description: "Your studies, university services, and campus updates in one place." },
+  "Student profile": { icon: "user", category: "STUDENT SPACE", description: "Your student identity, contact details, and academic information." },
+  Enrollment: { icon: "book", category: "ACADEMIC SERVICES", description: "Enrollment status, registered courses, and term requirements." },
+  "Academic records": { icon: "file", category: "ACADEMIC SERVICES", description: "A term-by-term view of your course history and academic standing." },
+  "Class schedule": { icon: "calendar", category: "ACADEMIC SERVICES", description: "Your weekly classes, instructors, times, and classroom locations." },
+  Grades: { icon: "chart", category: "ACADEMIC SERVICES", description: "Course results and academic performance by semester." },
+  "Assessment & payments": { icon: "wallet", category: "STUDENT SERVICES", description: "A sample breakdown of assessed fees, payments, and remaining balance." },
+  Announcements: { icon: "megaphone", category: "CAMPUS", description: "University news and clearly labeled demonstration campus notices." },
+  Notifications: { icon: "bell", category: "CAMPUS", description: "Recent enrollment, document, finance, and student affairs updates." },
+  "Student services": { icon: "leaf", category: "CAMPUS", description: "Common university service contacts and student support options." },
+  "Document requests": { icon: "file", category: "STUDENT SERVICES", description: "Submit a demonstration request and review its processing status." },
+  "Account settings": { icon: "settings", category: "ACCOUNT", description: "Demonstration profile preferences and account security options." }
 };
 
 let toastTimer;
+let announcementCategory = "All";
+let selectedScheduleDay = "Monday";
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function icon(name, className = "icon") {
+  return `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
+
+function money(amount) {
+  return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(amount);
+}
+
+function statusBadge(status) {
+  const tone = /complete|posted|passed|ready|enrolled/i.test(status) ? "success"
+    : /pending|processing|in progress|ongoing|upcoming|reminder/i.test(status) ? "pending"
+      : "neutral";
+  return `<span class="status-badge status-${tone}">${escapeHTML(status)}</span>`;
+}
+
+function showToast(message) {
+  toastRegion.replaceChildren();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  toastRegion.append(toast);
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.remove(), 3800);
+}
 
 function updatePageScrollControls() {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -141,16 +81,6 @@ function scrollPageToEdge(edge) {
     scrollUpButton.disabled = top <= 1;
     scrollDownButton.disabled = maxScroll - top <= 1;
   }
-}
-
-function showToast(message) {
-  toastRegion.replaceChildren();
-  const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.textContent = message;
-  toastRegion.append(toast);
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.remove(), 3800);
 }
 
 function setSidebarOpen(isOpen) {
@@ -177,61 +107,269 @@ function slugify(value) {
   return value.toLocaleLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function icon(name, className = "icon") {
-  return `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+function cardHeading(title, description, glyph = "file") {
+  return `<div class="module-card-heading"><span class="module-card-icon">${icon(glyph)}</span><div><h2>${escapeHTML(title)}</h2><p>${escapeHTML(description)}</p></div></div>`;
 }
 
-function sectionMarkup(moduleName, section, index) {
-  const [title, description, kind] = section;
-  if (kind === "news") {
-    return `<article class="module-card module-card-news">
-      <div class="module-card-heading"><span class="module-card-icon">${icon("megaphone")}</span><div><h2>${title}</h2><p>${description}</p></div></div>
-      <a class="official-news-link" href="https://bsu.edu.ph/bsu-gad-conducts-seminar-on-gender-based-violence/" target="_blank" rel="noreferrer"><span><small>UNIVERSITY NEWS · NOVEMBER 24, 2026</small><strong>BSU GAD conducts seminar on gender-based violence</strong></span>${icon("arrow-up-right")}</a>
-      <a class="official-news-link" href="https://bsu.edu.ph/upao-leads-bsu-brandbook-workshop/" target="_blank" rel="noreferrer"><span><small>UNIVERSITY NEWS · NOVEMBER 18, 2026</small><strong>UPAO leads BSU brand book workshop</strong></span>${icon("arrow-up-right")}</a>
-      <p class="module-card-footnote">Public articles link to bsu.edu.ph. Student-only notices are not available in this concept.</p>
-    </article>`;
-  }
+function emptyTableRow(columnCount, message) {
+  return `<tr><td colspan="${columnCount}" class="table-empty">${escapeHTML(message)}</td></tr>`;
+}
 
-  const panelIcon = pages[moduleName].icon;
-  const titleId = `${slugify(moduleName)}-section-${index + 1}`;
-  return `<article class="module-card">
-    <div class="module-card-heading"><span class="module-card-icon">${icon(panelIcon)}</span><div><h2 id="${titleId}">${title}</h2><p>${description}</p></div></div>
-    <div class="module-empty"><span class="empty-state-icon">${icon("file")}</span><strong>Official information will appear here</strong><p>This concept is not connected to student accounts or university services. No records are displayed.</p></div>
-    <p class="module-card-footnote">Integration status: route and data source not verified.</p>
-  </article>`;
+function buildTable(headers, rows, label) {
+  return `<div class="table-wrap"><table class="data-table"><caption class="visually-hidden">${escapeHTML(label)}</caption><thead><tr>${headers.map((header) => `<th scope="col">${escapeHTML(header)}</th>`).join("")}</tr></thead><tbody>${rows.join("") || emptyTableRow(headers.length, "No records for this selection.")}</tbody></table></div>`;
+}
+
+function renderDashboard() {
+  const student = data.student;
+  const dashboard = data.dashboard;
+  const news = data.announcements.slice(0, 3);
+  const classRows = dashboard.upcomingClasses.map((item) => `
+    <article class="upcoming-class searchable" data-searchable="${escapeHTML(`${item.code} ${item.name} ${item.day} ${item.date} ${item.room}`)}">
+      <div class="class-time"><strong>${escapeHTML(item.time.split("–")[0])}</strong><span>${escapeHTML(item.day)} · ${escapeHTML(item.date)}</span></div>
+      <div class="class-info"><strong>${escapeHTML(item.code)} · ${escapeHTML(item.name)}</strong><span>${escapeHTML(item.room)} · ${escapeHTML(data.courses.find((course) => course.code === item.code)?.instructor || "")}</span></div>
+      ${icon("chevron")}
+    </article>`).join("");
+  const announcementRows = news.map((item) => `
+    <a class="news-feature searchable" data-searchable="${escapeHTML(`${item.category} ${item.title} ${item.description}`)}" href="${escapeHTML(item.url || "#")}" ${item.url ? 'target="_blank" rel="noreferrer"' : ""}>
+      <span class="news-date-block"><strong>${escapeHTML(item.date.split(" ")[1].replace(",", ""))}</strong><span>${escapeHTML(item.date.split(" ")[0].toUpperCase())}<br>2026</span></span>
+      <span class="news-copy"><span class="news-category">${escapeHTML(item.category.toUpperCase())}</span><strong>${escapeHTML(item.title)}</strong><span class="news-excerpt">${escapeHTML(item.description)}</span></span>
+      <span class="news-arrow">${icon("arrow-up-right")}</span>
+    </a>`).join("");
+  const activityRows = dashboard.activities.map((activity) => `
+    <div class="activity-row searchable" data-searchable="${escapeHTML(`${activity.title} ${activity.description} ${activity.date}`)}"><span class="activity-marker activity-marker-green">${icon(activity.icon)}</span><span><strong>${escapeHTML(activity.title)}</strong><small>${escapeHTML(activity.description)}</small></span><time>${escapeHTML(activity.date)}</time></div>`).join("");
+  const requirementRows = dashboard.requirements.map((requirement) => `
+    <div class="requirement-row searchable" data-searchable="${escapeHTML(`${requirement.title} ${requirement.status} ${requirement.due}`)}"><span class="requirement-check ${requirement.status === "Complete" ? "is-complete" : ""}">${requirement.status === "Complete" ? icon("check") : icon("clock")}</span><span><strong>${escapeHTML(requirement.title)}</strong><small>${escapeHTML(requirement.due)}</small></span>${statusBadge(requirement.status)}</div>`).join("");
+
+  return `
+    <section class="welcome-row" aria-labelledby="welcome-heading">
+      <div><div class="eyebrow"><span class="eyebrow-line"></span> ${escapeHTML(student.college.toUpperCase())} · ${escapeHTML(student.yearLevel.toUpperCase())}</div>
+        <h1 id="welcome-heading">Welcome back, ${escapeHTML(student.firstName)}<span class="heading-period">.</span></h1>
+        <p class="welcome-summary">${escapeHTML(student.program)} · ${escapeHTML(student.yearLevel)} · Student ID ${escapeHTML(student.id)}</p></div>
+      <div class="term-pill"><span class="term-dot"></span><span><small>${escapeHTML(student.academicYear.toUpperCase())}</small><strong>${escapeHTML(student.semester)} · ${escapeHTML(student.status)}</strong></span></div>
+    </section>
+    <section class="feature-grid" aria-label="Academic overview">
+      <article class="status-feature searchable" data-searchable="academic status enrolled ${escapeHTML(student.status)}">
+        <div class="feature-topline"><span class="feature-kicker">ACADEMIC SNAPSHOT</span><span class="sample-chip">DEMO DATA</span></div>
+        <div class="status-layout"><div class="status-copy"><p class="status-label">ENROLLMENT STATUS</p><h2>${student.status === "Fully enrolled" ? "Enrolled" : escapeHTML(student.status)}<br>for this term<span class="gold-period">.</span></h2>
+          <p class="status-description">${escapeHTML(student.program)} · ${escapeHTML(student.yearLevel)}. Your sample course registration and academic summary are ready to review.</p>
+          <button class="button button-light" type="button" data-module="Enrollment">View enrollment ${icon("chevron")}</button></div>
+          <div class="status-seal" aria-hidden="true"><span class="seal-ring">BSU <i>•</i> DEMO <i>•</i></span><span class="seal-core">${icon("leaf")}</span><span class="seal-year">2026</span></div></div>
+        <div class="feature-bottom"><span>Fictional student account</span><span class="feature-bottom-right"><span class="small-status-dot"></span> Demonstration only</span></div>
+      </article>
+      <article class="next-step-card searchable" data-searchable="enrollment requirement library clearance pending">
+        <div class="section-topline"><span class="feature-kicker">YOUR NEXT STEP</span><span class="step-index">1 <span>/ 4 requirements</span></span></div>
+        <div class="step-illustration" aria-hidden="true"><div class="step-orbit orbit-one"></div><div class="step-orbit orbit-two"></div><span class="step-book">${icon("book")}</span><span class="step-sparkle">✳</span></div>
+        <h2>One requirement to go</h2><p>Library clearance is still pending for this demo enrollment.</p>
+        <button class="text-link" type="button" data-module="Enrollment">Review requirements ${icon("arrow-up-right")}</button>
+        <span class="card-footnote">Next deadline · December 4, 2026</span>
+      </article>
+    </section>
+    <section class="metrics-grid" aria-label="Student summary, demonstration data">
+      <article class="metric-card searchable" data-searchable="units enrolled credits"><div class="metric-heading"><span>Units enrolled</span><span class="metric-icon">${icon("book")}</span></div><div class="metric-value">${dashboard.unitsEnrolled} <span>units</span></div><div class="metric-detail"><span class="metric-dash"></span>${escapeHTML(student.semester)}</div></article>
+      <article class="metric-card searchable" data-searchable="completed courses academic progress"><div class="metric-heading"><span>Courses completed</span><span class="metric-icon">${icon("check")}</span></div><div class="metric-value">${dashboard.coursesCompleted} <span>courses</span></div><div class="metric-detail"><span class="metric-dash"></span>Previous completed terms</div></article>
+      <article class="metric-card searchable" data-searchable="gwa grade average academic"><div class="metric-heading"><span>Previous term GWA</span><span class="metric-icon">${icon("chart")}</span></div><div class="metric-value">${escapeHTML(dashboard.gwa)} <span>GWA</span></div><div class="metric-detail"><span class="metric-dash"></span>Second Semester · AY 2025–2026</div></article>
+      <article class="metric-card metric-card-accent searchable" data-searchable="payments balance assessment"><div class="metric-heading"><span>Account balance</span><span class="metric-icon">${icon("wallet")}</span></div><div class="metric-value">${money(dashboard.balance)} <span>PHP</span></div><div class="metric-detail"><span class="metric-dash"></span>Demo assessment balance</div></article>
+    </section>
+    <section class="student-summary-strip searchable" data-searchable="student profile ${escapeHTML(student.id)} ${escapeHTML(student.program)}">
+      <span class="summary-avatar">${escapeHTML(student.initials)}</span><span><strong>${escapeHTML(student.name)}</strong><small>${escapeHTML(student.id)} · ${escapeHTML(student.college)}</small></span>
+      <span class="summary-program"><small>PROGRAM</small><strong>${escapeHTML(student.program)}</strong></span>
+      <button class="text-link" type="button" data-module="Student profile">View profile ${icon("chevron")}</button>
+    </section>
+    <section class="dashboard-grid" aria-label="Campus updates and student services">
+      <div class="dashboard-main-column">
+        <section class="panel calendar-panel searchable" data-searchable="upcoming classes schedule ${dashboard.upcomingClasses.map((item) => `${item.code} ${item.name} ${item.day}`).join(" ")}">
+          <div class="panel-header"><div><span class="eyebrow-small">YOUR NEXT CLASSES</span><h2>Coming up</h2></div><button class="subtle-link" type="button" data-module="Class schedule">Full schedule ${icon("chevron")}</button></div>
+          <div class="class-list">${classRows}</div><div class="panel-bottom-note">${icon("clock")}<span>Times, instructors, and rooms are fictional demonstration details.</span></div>
+        </section>
+        <section class="panel announcements-panel searchable" data-searchable="announcements university news ${news.map((item) => item.title).join(" ")}">
+          <div class="panel-header"><div><span class="eyebrow-small">FROM THE UNIVERSITY</span><h2>Latest announcements</h2></div><button class="subtle-link" type="button" data-module="Announcements">All announcements ${icon("chevron")}</button></div>
+          ${announcementRows}
+        </section>
+        <section class="activity-panel searchable" data-searchable="recent student activities enrollment document">
+          <div class="panel-header"><div><span class="eyebrow-small">YOUR ACCOUNT</span><h2>Recent activity</h2></div><span class="sample-chip sample-chip-muted">DEMO DATA</span></div>${activityRows}
+        </section>
+      </div>
+      <div class="dashboard-side-column">
+        <section class="panel services-panel searchable" data-searchable="quick access student services documents records payments">
+          <div class="panel-header"><div><span class="eyebrow-small">HERE WHEN YOU NEED IT</span><h2>Student services</h2></div></div>
+          <div class="service-list">
+            <button class="service-link" type="button" data-module="Document requests"><span class="service-icon service-icon-gold">${icon("file")}</span><span class="service-copy"><strong>Request a document</strong><small>Transcript, certificates, and more</small></span>${icon("chevron","icon service-chevron")}</button>
+            <button class="service-link" type="button" data-module="Assessment & payments"><span class="service-icon service-icon-green">${icon("wallet")}</span><span class="service-copy"><strong>Assessment &amp; payments</strong><small>Review your sample account</small></span>${icon("chevron","icon service-chevron")}</button>
+            <button class="service-link" type="button" data-module="Class schedule"><span class="service-icon service-icon-sage">${icon("calendar")}</span><span class="service-copy"><strong>Class schedule</strong><small>View your weekly timetable</small></span>${icon("chevron","icon service-chevron")}</button>
+            <button class="service-link" type="button" data-module="Student services"><span class="service-icon service-icon-cream">${icon("leaf")}</span><span class="service-copy"><strong>Student support</strong><small>Explore campus resources</small></span>${icon("chevron","icon service-chevron")}</button>
+          </div><p class="service-disclaimer">Actions and records shown are demonstration-only.</p>
+        </section>
+        <section class="activity-panel searchable" data-searchable="pending requirements library clearance deadline">
+          <div class="panel-header"><div><span class="eyebrow-small">KEEP ON TRACK</span><h2>Requirements</h2></div><button class="subtle-link" type="button" data-module="Enrollment">View all</button></div>
+          <div class="requirements-list">${requirementRows}</div>
+        </section>
+        <section class="panel calendar-panel searchable" data-searchable="upcoming university activities campus events">
+          <div class="panel-header"><div><span class="eyebrow-small">MARK YOUR CALENDAR</span><h2>Campus activities</h2></div></div>
+          ${data.activities.slice(0,2).map((activity) => `<article class="activity-event searchable" data-searchable="${escapeHTML(`${activity.category} ${activity.title} ${activity.detail} ${activity.date}`)}"><span class="event-date"><strong>${escapeHTML(activity.date.split(" ")[1].replace(",", ""))}</strong><small>${escapeHTML(activity.date.split(" ")[0].toUpperCase())}</small></span><span><span class="event-type">${escapeHTML(activity.category.toUpperCase())} · DEMO</span><strong>${escapeHTML(activity.title)}</strong><small>${escapeHTML(activity.detail)}</small></span></article>`).join("")}
+        </section>
+      </div>
+    </section>`;
+}
+
+function renderProfile() {
+  const student = data.student;
+  return `<div class="module-cards">
+    <article class="module-card profile-card module-card-wide">${cardHeading("Student identity", "Your demonstration student record.", "user")}
+      <div class="profile-identity"><span class="profile-large-avatar">${escapeHTML(student.initials)}</span><span><strong>${escapeHTML(student.name)}</strong><small>${escapeHTML(student.program)} · ${escapeHTML(student.yearLevel)}</small><span class="profile-id">${escapeHTML(student.id)}</span></span>${statusBadge("Active demo account")}</div>
+      <div class="profile-fields"><div><small>COLLEGE</small><strong>${escapeHTML(student.college)}</strong></div><div><small>PROGRAM</small><strong>${escapeHTML(student.program)}</strong></div><div><small>YEAR LEVEL</small><strong>${escapeHTML(student.yearLevel)}</strong></div><div><small>ACADEMIC YEAR</small><strong>${escapeHTML(student.academicYear)}</strong></div><div><small>SEMESTER</small><strong>${escapeHTML(student.semester)}</strong></div><div><small>ENROLLMENT STATUS</small><strong>${escapeHTML(student.status)}</strong></div></div>
+    </article>
+    <article class="module-card">${cardHeading("Contact information", "Edit sample contact details in this browser preview.", "file")}
+      <form class="demo-form" id="contact-form"><label>Email address<input name="email" type="email" value="${escapeHTML(student.email)}" required autocomplete="email"></label><label>Mobile number<input name="phone" type="tel" value="${escapeHTML(student.phone)}" required autocomplete="tel"></label><label>Current address<input name="address" value="${escapeHTML(student.address)}" required autocomplete="street-address"></label><button class="button button-primary" type="submit">Save demo contact details</button><p class="form-help">Changes only update this demonstration session; no server or student record is modified.</p></form>
+    </article></div>`;
+}
+
+function renderEnrollment() {
+  const courses = data.courses;
+  const requirements = data.requirements.map((item) => `<div class="requirement-row"><span class="requirement-check ${item.status === "Complete" ? "is-complete" : ""}">${item.status === "Complete" ? icon("check") : icon("clock")}</span><span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.due)}</small></span>${statusBadge(item.status)}</div>`).join("");
+  const rows = courses.map((course) => `<tr><td data-label="Course code">${escapeHTML(course.code)}</td><td data-label="Subject">${escapeHTML(course.title)}</td><td data-label="Units">${course.units}</td><td data-label="Schedule">${escapeHTML(course.days.join(", "))} · ${escapeHTML(course.start)}</td><td data-label="Status">${statusBadge("Enrolled")}</td></tr>`);
+  return `<div class="module-stat-row"><article class="module-stat"><small>ENROLLMENT STATUS</small><strong>${escapeHTML(data.student.status)}</strong>${statusBadge(data.student.status)}</article><article class="module-stat"><small>REGISTERED SUBJECTS</small><strong>${courses.length} subjects</strong><span>${data.dashboard.unitsEnrolled} total units</span></article><article class="module-stat"><small>TERM</small><strong>${escapeHTML(data.student.semester)}</strong><span>AY ${escapeHTML(data.student.academicYear)}</span></article></div>
+    <section class="workflow-preview"><span class="eyebrow-small">ENROLLMENT PROGRESS · DEMO WORKFLOW</span><ol class="workflow-steps"><li class="step-done"><span>${icon("check")}</span><strong>Student information</strong></li><li class="step-done"><span>${icon("check")}</span><strong>Adviser approval</strong></li><li class="step-done"><span>${icon("check")}</span><strong>Course registration</strong></li><li class="step-current"><span>4</span><strong>Clearance review</strong></li></ol><p>Demonstration progress only; no enrollment submission is sent to the university.</p></section>
+    <article class="module-card module-card-wide">${cardHeading("Registered subjects", `${escapeHTML(data.student.semester)} · ${data.dashboard.unitsEnrolled} units`, "book")}${buildTable(["Course code","Subject","Units","Schedule","Status"],rows,"Demonstration enrolled courses")}</article>
+    <article class="module-card module-card-wide">${cardHeading("Enrollment requirements", "Sample clearances for the current registration.", "check")}<div class="requirements-list">${requirements}</div></article>
+    <div class="module-card-footnote">All subjects, status indicators, dates, and enrollment progress on this page are fictional demo information.</div>`;
+}
+
+function renderAcademicRecords() {
+  const completedSemesters = data.semesters.filter((semester) => semester.status === "Completed");
+  const rowsFor = (semester) => semester.grades.map((course) => `<tr><td data-label="Course code">${escapeHTML(course.code)}</td><td data-label="Course title">${escapeHTML(course.title)}</td><td data-label="Units">${course.units}</td><td data-label="Grade">${escapeHTML(course.grade)}</td><td data-label="Result">${statusBadge(course.status)}</td></tr>`);
+  const current = completedSemesters[0];
+  return `<div class="module-toolbar"><label>Academic term<select id="records-semester">${completedSemesters.map((semester) => `<option value="${escapeHTML(semester.id)}">${escapeHTML(semester.label)}</option>`).join("")}</select></label><button class="button button-secondary" type="button" data-action="print">Print selected record ${icon("file")}</button></div>
+    <div class="module-stat-row" id="records-summary">${semesterSummary(current)}</div><article class="module-card module-card-wide" id="records-table">${cardHeading("Semester course record", current.label, "file")}${buildTable(["Course code","Course title","Units earned","Grade","Result"],rowsFor(current),"Demonstration academic history")}</article>
+    <div class="module-card-footnote">Sample academic history; official transcripts and university records are not represented.</div>`;
+}
+
+function semesterSummary(semester) {
+  return `<article class="module-stat"><small>TERM STATUS</small><strong>${escapeHTML(semester.status)}</strong></article><article class="module-stat"><small>UNITS EARNED</small><strong>${semester.units} units</strong></article><article class="module-stat"><small>TERM GWA</small><strong>${escapeHTML(semester.gwa)}</strong></article>`;
+}
+
+function renderGrades() {
+  const options = data.semesters.map((semester) => `<option value="${escapeHTML(semester.id)}">${escapeHTML(semester.label)}</option>`).join("");
+  const semester = data.semesters[0];
+  return `<div class="module-toolbar"><label>Semester<select id="grades-semester">${options}</select></label><div class="grade-summary"><small>TERM GWA</small><strong id="grades-gwa">${escapeHTML(semester.gwa)}</strong><span id="grades-status">${escapeHTML(semester.status)}</span></div></div>
+    <article class="module-card module-card-wide" id="grades-table">${cardHeading("Course grades", semester.label, "chart")}${buildGradesTable(semester)}</article>
+    <div class="module-card-footnote">Grades and grade statuses are fictional demonstration records. GWA is shown only for completed terms.</div>`;
+}
+
+function buildGradesTable(semester) {
+  const rows = semester.grades.map((course) => `<tr><td data-label="Course code">${escapeHTML(course.code)}</td><td data-label="Subject">${escapeHTML(course.title)}</td><td data-label="Units">${course.units}</td><td data-label="Grade">${escapeHTML(course.grade)}</td><td data-label="Status">${statusBadge(course.status)}</td></tr>`);
+  return buildTable(["Course code","Subject","Units","Grade","Status"],rows,"Demonstration semester grades");
+}
+
+function renderSchedule() {
+  const days = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+  return `<div class="schedule-toolbar"><div class="schedule-day-tabs" role="tablist" aria-label="Choose a weekday">${days.map((day) => `<button type="button" role="tab" class="filter-chip ${day === selectedScheduleDay ? "is-selected" : ""}" aria-selected="${day === selectedScheduleDay}" data-schedule-day="${day}">${day}</button>`).join("")}</div><span class="panel-label">AY ${escapeHTML(data.student.academicYear)} · DEMO</span></div>
+    <div id="schedule-day-content">${renderScheduleDay(selectedScheduleDay)}</div>
+    <article class="module-card module-card-wide weekly-schedule-card">${cardHeading("Weekly course overview", "Registered courses and their scheduled weekdays.", "calendar")}${buildTable(["Course","Weekdays","Time","Room","Instructor"],data.courses.map((course) => `<tr><td data-label="Course">${escapeHTML(course.code)} · ${escapeHTML(course.title)}</td><td data-label="Weekdays">${escapeHTML(course.days.join(", "))}</td><td data-label="Time">${escapeHTML(course.start)}–${escapeHTML(course.end)}</td><td data-label="Room">${escapeHTML(course.room)}</td><td data-label="Instructor">${escapeHTML(course.instructor)}</td></tr>`),"Demonstration weekly timetable")}</article>`;
+}
+
+function renderScheduleDay(day) {
+  const classes = data.courses.filter((course) => course.days.includes(day)).sort((a,b) => a.start.localeCompare(b.start));
+  if (!classes.length) return `<div class="module-empty"><span class="empty-state-icon">${icon("calendar")}</span><strong>No classes scheduled</strong><p>There are no demonstration classes on ${escapeHTML(day)}.</p></div>`;
+  return `<div class="daily-schedule">${classes.map((course) => `<article class="daily-class"><div class="daily-class-time"><strong>${escapeHTML(course.start)}</strong><span>${escapeHTML(course.end)}</span></div><span class="daily-class-rule"></span><div class="daily-class-info"><span class="news-category">${escapeHTML(course.code)} · ${course.units} UNITS</span><h2>${escapeHTML(course.title)}</h2><p>${escapeHTML(course.instructor)} · ${escapeHTML(course.room)}</p></div></article>`).join("")}</div>`;
+}
+
+function renderPayments() {
+  const fees = data.assessment.fees.map((fee) => `<tr><td data-label="Fee">${escapeHTML(fee.item)}</td><td data-label="Amount">${money(fee.amount)}</td></tr>`);
+  const payments = data.assessment.payments.map((payment) => `<tr><td data-label="Reference">${escapeHTML(payment.reference)}</td><td data-label="Date">${escapeHTML(payment.date)}</td><td data-label="Method">${escapeHTML(payment.method)}</td><td data-label="Amount">${money(payment.amount)}</td><td data-label="Status">${statusBadge(payment.status)}</td></tr>`);
+  return `<div class="module-stat-row"><article class="module-stat"><small>ASSESSED FEES</small><strong>${money(data.assessment.total)}</strong><span>First Semester · demo</span></article><article class="module-stat"><small>PAYMENTS POSTED</small><strong>${money(data.assessment.paid)}</strong><span>2 sample transactions</span></article><article class="module-stat module-stat-highlight"><small>OUTSTANDING BALANCE</small><strong>${money(data.assessment.balance)}</strong>${statusBadge("Pending")}</article></div>
+    <div class="module-toolbar"><span class="form-help">Demonstration assessment · no payment action is connected.</span><button class="button button-secondary" type="button" data-action="print">Print statement ${icon("file")}</button></div>
+    <article class="module-card module-card-wide">${cardHeading("Tuition and fee breakdown", `${escapeHTML(data.student.semester)} · ${escapeHTML(data.student.academicYear)}`, "wallet")}${buildTable(["Assessment item","Amount"],fees,"Demonstration fee breakdown")}<div class="assessment-total"><span>Total assessed</span><strong>${money(data.assessment.total)}</strong></div></article>
+    <article class="module-card module-card-wide">${cardHeading("Payment history", "Sample transactions with fictional references.", "check")}${buildTable(["Reference","Date","Method","Amount","Status"],payments,"Demonstration payment history")}</article>`;
+}
+
+function renderAnnouncements() {
+  const categories = ["All", ...new Set(data.announcements.map((item) => item.category))];
+  const cards = data.announcements.map((item) => `<article class="announcement-card searchable" data-announcement-category="${escapeHTML(item.category)}" data-searchable="${escapeHTML(`${item.category} ${item.title} ${item.description} ${item.date}`)}">
+    <div class="announcement-card-top"><span class="announcement-category">${escapeHTML(item.category)}</span><time>${escapeHTML(item.date)}</time></div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.description)}</p>
+    ${item.url ? `<a class="text-link announcement-link" href="${escapeHTML(item.url)}" target="_blank" rel="noreferrer">Read on official BSU website ${icon("arrow-up-right")}</a>` : `<span class="demo-notice-label">DEMONSTRATION NOTICE · NOT AN OFFICIAL UNIVERSITY ANNOUNCEMENT</span>`}</article>`).join("");
+  return `<div class="announcement-filters" role="group" aria-label="Filter announcements">${categories.map((category) => `<button class="filter-chip ${category === announcementCategory ? "is-selected" : ""}" type="button" data-announcement-filter="${escapeHTML(category)}" aria-pressed="${category === announcementCategory}">${escapeHTML(category)}</button>`).join("")}</div><div class="announcement-list">${cards}</div><p class="module-card-footnote">Public BSU stories link to bsu.edu.ph. Notices marked demonstration are fictional and not official announcements.</p>`;
+}
+
+function renderNotifications() {
+  const list = data.notifications.map((item) => `<article class="notification-card searchable ${item.unread ? "is-unread" : ""}" data-notification-id="${escapeHTML(item.id)}" data-searchable="${escapeHTML(`${item.category} ${item.title} ${item.detail}`)}"><span class="notification-state-dot ${item.unread ? "is-unread" : ""}" aria-label="${item.unread ? "Unread" : "Read"}"></span><div class="notification-card-content"><div class="notification-card-top"><span class="news-category">${escapeHTML(item.category.toUpperCase())} · DEMO</span><time>${escapeHTML(item.date)}</time></div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.detail)}</p></div>${item.unread ? `<button class="button button-secondary notification-read-button" type="button" data-action="mark-read" data-notification-id="${escapeHTML(item.id)}">Mark read</button>` : `<span class="read-label">Read</span>`}</article>`).join("");
+  return `<div class="module-toolbar"><span class="form-help">${data.notifications.filter((item) => item.unread).length} unread · fictional account notifications</span><button class="button button-secondary" type="button" data-action="mark-all-read">Mark all as read</button></div><div class="notification-list">${list}</div>`;
+}
+
+function renderServices() {
+  return `<div class="service-directory">${data.services.map((service, index) => `<article class="module-card service-directory-card">${cardHeading(service.name, service.description, ["file","book","user","check","wallet","settings"][index])}<p class="service-contact">${escapeHTML(service.contact)}</p><button class="button button-secondary" type="button" data-service-action="${escapeHTML(service.action)}">${escapeHTML(service.action)} ${icon("chevron")}</button></article>`).join("")}</div><p class="module-card-footnote">Service names and contact routes are provided as demonstration content; confirm current services with BSU.</p>`;
+}
+
+function renderDocumentRequests() {
+  const requestRows = data.documentRequests.map((request) => `<tr><td data-label="Reference">${escapeHTML(request.reference)}</td><td data-label="Document">${escapeHTML(request.document)}</td><td data-label="Submitted">${escapeHTML(request.submitted)}</td><td data-label="Status">${statusBadge(request.status)}</td><td data-label="Next step">${escapeHTML(request.eta)}</td></tr>`);
+  return `<div class="document-layout"><article class="module-card">${cardHeading("New document request", "Submit a local demonstration request.", "file")}<form class="demo-form" id="document-request-form"><label>Document type<select name="document" required><option value="">Choose a document</option><option>Certificate of Enrollment</option><option>Copy of Grades</option><option>Transcript of Records</option><option>Certificate of Good Moral Character</option></select></label><label>Purpose of request<textarea name="purpose" rows="3" required minlength="8" placeholder="Briefly describe why you need this document"></textarea></label><label class="checkbox-label"><input type="checkbox" name="acknowledge" required><span>I understand this is a demonstration; it will not be sent to the Registrar.</span></label><button class="button button-primary" type="submit">Create demo request</button><p class="form-help">The new request is held in page memory only and disappears when the page reloads.</p></form></article>
+    <article class="module-card">${cardHeading("Request guidance", "Typical information to check before requesting a document.", "clock")}<div class="info-list"><p><strong>Processing time</strong><span>Illustrative estimates only; confirm with the Registrar.</span></p><p><strong>Claiming documents</strong><span>Bring your valid university ID when collecting in person.</span></p><p><strong>Request status</strong><span>Statuses below are sample records with fictional references.</span></p></div></article></div>
+    <article class="module-card module-card-wide request-history" id="request-history">${cardHeading("Request history", "Sample document requests for Alexandra Mae Santos.", "file")}${buildTable(["Reference","Document","Submitted","Status","Next step"],requestRows,"Demonstration document requests")}</article>`;
+}
+
+function renderSettings() {
+  const preferences = data.settings.preferences.map((preference) => `<div class="preference-row"><span><strong>${escapeHTML(preference.label)}</strong><small>${escapeHTML(preference.detail)}</small></span><button class="toggle-button ${preference.enabled ? "is-on" : ""}" type="button" role="switch" aria-checked="${preference.enabled}" aria-label="${escapeHTML(preference.label)}" data-setting-toggle="${escapeHTML(preference.id)}"><span></span></button></div>`).join("");
+  return `<div class="module-cards"><article class="module-card">${cardHeading("Notification preferences", "Change sample preferences in this browser session.", "bell")}<div class="preferences-list">${preferences}</div><p class="form-help">These switches are not connected to email or university notification services.</p></article>
+    <article class="module-card">${cardHeading("Profile settings", "Demonstration identity and contact details.", "user")}<div class="settings-summary"><p><small>STUDENT</small><strong>${escapeHTML(data.student.name)}</strong></p><p><small>STUDENT ID</small><strong>${escapeHTML(data.student.id)}</strong></p><p><small>EMAIL</small><strong>${escapeHTML(data.student.email)}</strong></p><p><small>ACCOUNT MODE</small><strong>Local demo · no authentication</strong></p></div><button class="button button-secondary" type="button" data-module="Student profile">Edit profile details ${icon("chevron")}</button></article>
+    <article class="module-card">${cardHeading("Password and security", "No account credentials are changed by this demo.", "settings")}<div class="module-empty settings-security-state"><span class="empty-state-icon">${icon("check")}</span><strong>Secure account settings stay with the official portal</strong><p>Password management and multi-factor authentication must use the real university authentication service.</p></div><button class="button button-secondary" type="button" data-action="security-info">View security information</button></article></div>`;
+}
+
+function renderModuleContent(moduleName) {
+  switch (moduleName) {
+    case "Student profile": return renderProfile();
+    case "Enrollment": return renderEnrollment();
+    case "Academic records": return renderAcademicRecords();
+    case "Class schedule": return renderSchedule();
+    case "Grades": return renderGrades();
+    case "Assessment & payments": return renderPayments();
+    case "Announcements": return renderAnnouncements();
+    case "Notifications": return renderNotifications();
+    case "Student services": return renderServices();
+    case "Document requests": return renderDocumentRequests();
+    case "Account settings": return renderSettings();
+    default: return "";
+  }
+}
+
+function updateNotificationUI() {
+  const unread = data.notifications.filter((item) => item.unread).length;
+  const counter = document.querySelector("#sidebar-notification-count");
+  counter.textContent = unread ? String(unread) : "";
+  counter.hidden = unread === 0;
+  document.querySelector(".notification-dot").hidden = unread === 0;
+  document.querySelector("#notification-popover-list").innerHTML = data.notifications.slice(0, 3).map((item) => `
+    <button class="notification-popover-item ${item.unread ? "is-unread" : ""}" type="button" data-module="Notifications">
+      <span class="priority-dot ${item.unread ? "priority-gold" : ""}"></span><span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.detail)}</small><time>${escapeHTML(item.date)}</time></span>
+    </button>`).join("");
+  const notificationPageLink = document.querySelector(".mobile-bottom-nav [data-module='Notifications']");
+  if (notificationPageLink) {
+    notificationPageLink.dataset.unread = unread ? String(unread) : "";
+    notificationPageLink.setAttribute("aria-label", unread ? `Notifications, ${unread} unread` : "Notifications");
+  }
+}
+
+function syncHeaderStudent() {
+  document.querySelector("#profile-avatar").textContent = data.student.initials;
+  document.querySelector("#profile-name").textContent = data.student.name;
+  document.querySelector("#profile-id").textContent = data.student.id;
+  document.querySelector("#profile-menu-name").textContent = data.student.name;
+  document.querySelector("#profile-menu-program").textContent = `${data.student.program} · demo account`;
+  updateNotificationUI();
 }
 
 function renderModule(moduleName, updateHistory = true) {
   if (moduleName === "Dashboard") {
     dashboardView.hidden = false;
     moduleView.hidden = true;
-    pageTitle.innerHTML = "Student portal <span class=\"context-divider\">/</span> Overview";
+    pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> Overview`;
   } else {
-    const page = pages[moduleName] || pages["Dashboard"];
-    const sections = modules[moduleName] || [];
+    const page = pages[moduleName];
+    if (!page) return;
     dashboardView.hidden = true;
     moduleView.hidden = false;
-    pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> ${moduleName}`;
-    moduleView.innerHTML = `<div class="module-heading">
-        <div class="eyebrow"><span class="eyebrow-line"></span> ${page.category}</div>
-        <h1>${moduleName}<span class="heading-period">.</span></h1>
-        <p>${page.description}</p>
-      </div>
-      <div class="module-connection-notice" role="note">
-        <span class="notice-symbol">i</span>
-        <span><strong>Concept view only.</strong> The original portal source and account services were not provided. This screen does not access or modify student records.</span>
-      </div>
-      ${moduleName === "Enrollment" ? `<section class="workflow-preview" aria-label="Enrollment workflow concept">
-        <span class="eyebrow-small">WORKFLOW PRESENTATION CONCEPT</span>
-        <ol class="workflow-steps">
-          <li><span>1</span><strong>Review requirements</strong></li>
-          <li><span>2</span><strong>Select subjects</strong></li>
-          <li><span>3</span><strong>Confirm registration</strong></li>
-        </ol>
-        <p>Illustrates a possible layout only; actual steps and status must come from the existing BSU enrollment system.</p>
-      </section>` : ""}
-      <div class="module-cards">${sections.map((section, index) => sectionMarkup(moduleName, section, index)).join("")}</div>
-      <div class="module-audit-note"><strong>Prototype checklist</strong><span>Visual concept present · source inventory, routes, permissions and functionality not yet audited</span></div>`;
+    pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> ${escapeHTML(moduleName)}`;
+    moduleView.innerHTML = `<div class="module-heading"><div class="eyebrow"><span class="eyebrow-line"></span> ${escapeHTML(page.category)}</div><h1>${escapeHTML(moduleName)}<span class="heading-period">.</span></h1><p>${escapeHTML(page.description)}</p></div>
+      <div class="module-demo-banner" role="note"><span class="demo-dot"></span><span><strong>DEMO DATA</strong> · Fictional student information and transactions. No university system is connected.</span></div>
+      <div id="module-content">${renderModuleContent(moduleName)}</div>`;
   }
 
   document.querySelectorAll("[data-module]").forEach((control) => {
@@ -247,33 +385,38 @@ function renderModule(moduleName, updateHistory = true) {
   setSidebarOpen(false);
   searchBox.classList.remove("is-search-open");
   searchInput.value = "";
+  announcementCategory = "All";
   applySearch("");
   if (updateHistory) {
     const hash = moduleName === "Dashboard" ? "" : `#${slugify(moduleName)}`;
     window.history.pushState({ moduleName }, "", `${window.location.pathname}${window.location.search}${hash}`);
   }
-  document.querySelector("#main-content").scrollTo?.({ top: 0, behavior: "smooth" });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   window.requestAnimationFrame(updatePageScrollControls);
 }
 
 function applySearch(rawQuery) {
   const query = rawQuery.trim().toLocaleLowerCase();
   const activeView = dashboardView.hidden ? moduleView : dashboardView;
-  const visibleItems = [...activeView.querySelectorAll(".searchable, .module-card")]
-    .filter((item) => {
-      const text = `${item.dataset.searchable || ""} ${item.textContent}`.toLocaleLowerCase();
-      const matches = !query || text.includes(query);
-      item.classList.toggle("is-filtered-out", !matches);
-      return matches;
-    });
-
-  document.querySelectorAll(".dashboard-main-column, .dashboard-side-column").forEach((column) => {
-    const hasVisibleItems = [...column.children].some((item) => !item.classList.contains("is-filtered-out"));
-    column.classList.toggle("is-filtered-out", !hasVisibleItems);
+  const filtered = [...activeView.querySelectorAll(".searchable, .module-card, .data-table tbody tr, .preference-row")];
+  let visibleCount = 0;
+  filtered.forEach((item) => {
+    const matchesText = `${item.dataset.searchable || ""} ${item.textContent}`.toLocaleLowerCase().includes(query);
+    const matchesCategory = !item.dataset.announcementCategory || announcementCategory === "All" || item.dataset.announcementCategory === announcementCategory;
+    const matches = matchesText && matchesCategory;
+    item.classList.toggle("is-filtered-out", !matches);
+    if (matches) visibleCount += 1;
   });
-  let emptyMessage = document.querySelector(".no-results");
-  if (query && visibleItems.length === 0) {
+  if (!filtered.length && !dashboardView.hidden && query) {
+    const searchableSections = [...activeView.children].filter((item) => item.matches(".searchable"));
+    searchableSections.forEach((item) => {
+      const matches = `${item.dataset.searchable || ""} ${item.textContent}`.toLocaleLowerCase().includes(query);
+      item.classList.toggle("is-filtered-out", !matches);
+      if (matches) visibleCount += 1;
+    });
+  }
+  let emptyMessage = activeView.querySelector(".no-results");
+  if (query && filtered.length && visibleCount === 0) {
     if (!emptyMessage) {
       emptyMessage = document.createElement("p");
       emptyMessage.className = "no-results";
@@ -286,10 +429,126 @@ function applySearch(rawQuery) {
   }
 }
 
-menuButton.addEventListener("click", () => {
-  setSidebarOpen(!sidebar.classList.contains("is-open"));
-});
+function refreshSemester(select, target, type) {
+  const semester = data.semesters.find((item) => item.id === select.value);
+  if (!semester) return;
+  if (type === "grades") {
+    document.querySelector("#grades-gwa").textContent = semester.gwa;
+    document.querySelector("#grades-status").textContent = semester.status;
+    document.querySelector("#grades-table").innerHTML = `${cardHeading("Course grades", semester.label, "chart")}${buildGradesTable(semester)}`;
+  } else {
+    document.querySelector("#records-summary").innerHTML = semesterSummary(semester);
+    const rows = semester.grades.map((course) => `<tr><td data-label="Course code">${escapeHTML(course.code)}</td><td data-label="Course title">${escapeHTML(course.title)}</td><td data-label="Units earned">${course.units}</td><td data-label="Grade">${escapeHTML(course.grade)}</td><td data-label="Result">${statusBadge(course.status)}</td></tr>`);
+    target.innerHTML = `${cardHeading("Semester course record", semester.label, "file")}${buildTable(["Course code","Course title","Units earned","Grade","Result"],rows,"Demonstration academic history")}`;
+  }
+  applySearch(searchInput.value);
+}
 
+function handleDocumentRequest(form) {
+  if (!form.reportValidity()) return;
+  const formData = new FormData(form);
+  const docType = String(formData.get("document") || "");
+  const request = {
+    reference: `DEMO-DR-${1043 + Math.max(0, data.documentRequests.length - 2)}`,
+    document: docType,
+    submitted: new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" }).format(new Date()),
+    status: "Submitted · demo",
+    eta: "Demo request only"
+  };
+  data.documentRequests.unshift(request);
+  form.reset();
+  const history = document.querySelector("#request-history");
+  const rows = data.documentRequests.map((item) => `<tr><td data-label="Reference">${escapeHTML(item.reference)}</td><td data-label="Document">${escapeHTML(item.document)}</td><td data-label="Submitted">${escapeHTML(item.submitted)}</td><td data-label="Status">${statusBadge(item.status)}</td><td data-label="Next step">${escapeHTML(item.eta)}</td></tr>`);
+  history.innerHTML = `${cardHeading("Request history", "Sample document requests for Alexandra Mae Santos.", "file")}${buildTable(["Reference","Document","Submitted","Status","Next step"],rows,"Demonstration document requests")}`;
+  showToast(`${request.document} added as ${request.reference}. This request exists only in this demo session.`);
+}
+
+function handleContactForm(form) {
+  if (!form.reportValidity()) return;
+  const values = new FormData(form);
+  data.student.email = String(values.get("email"));
+  data.student.phone = String(values.get("phone"));
+  data.student.address = String(values.get("address"));
+  showToast("Demo contact details updated in this page session only.");
+}
+
+function handleClick(event) {
+  const moduleControl = event.target.closest("[data-module]");
+  if (moduleControl) {
+    event.preventDefault();
+    if (pages[moduleControl.dataset.module]) renderModule(moduleControl.dataset.module);
+    return;
+  }
+
+  const dayTab = event.target.closest("[data-schedule-day]");
+  if (dayTab) {
+    selectedScheduleDay = dayTab.dataset.scheduleDay;
+    document.querySelectorAll("[data-schedule-day]").forEach((button) => {
+      const active = button.dataset.scheduleDay === selectedScheduleDay;
+      button.classList.toggle("is-selected", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    document.querySelector("#schedule-day-content").innerHTML = renderScheduleDay(selectedScheduleDay);
+    return;
+  }
+
+  const categoryButton = event.target.closest("[data-announcement-filter]");
+  if (categoryButton) {
+    announcementCategory = categoryButton.dataset.announcementFilter;
+    document.querySelectorAll("[data-announcement-filter]").forEach((button) => {
+      const active = button.dataset.announcementFilter === announcementCategory;
+      button.classList.toggle("is-selected", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    applySearch(searchInput.value);
+    return;
+  }
+
+  const settingButton = event.target.closest("[data-setting-toggle]");
+  if (settingButton) {
+    const preference = data.settings.preferences.find((item) => item.id === settingButton.dataset.settingToggle);
+    if (!preference) return;
+    preference.enabled = !preference.enabled;
+    settingButton.classList.toggle("is-on", preference.enabled);
+    settingButton.setAttribute("aria-checked", String(preference.enabled));
+    showToast(`${preference.label} ${preference.enabled ? "enabled" : "disabled"} for this demo session only.`);
+    return;
+  }
+
+  const readButton = event.target.closest("[data-action='mark-read']");
+  if (readButton) {
+    const notification = data.notifications.find((item) => item.id === readButton.dataset.notificationId);
+    if (notification) notification.unread = false;
+    renderModule("Notifications", false);
+    updateNotificationUI();
+    return;
+  }
+
+  const action = event.target.closest("[data-action]");
+  if (action) {
+    if (action.dataset.action === "mark-all-read") {
+      data.notifications.forEach((notification) => { notification.unread = false; });
+      updateNotificationUI();
+      if (!moduleView.hidden && !dashboardView.hidden) renderModule("Notifications", false);
+      else if (!moduleView.hidden && pageTitle.textContent.includes("Notifications")) renderModule("Notifications", false);
+      showToast("All demonstration notifications marked as read.");
+    } else if (action.dataset.action === "print") {
+      window.print();
+    } else if (action.dataset.action === "security-info") {
+      showToast("For account security, use the official BSU portal. No password is collected or changed in this demo.");
+    }
+    return;
+  }
+
+  const serviceAction = event.target.closest("[data-service-action]");
+  if (serviceAction) showToast(`${serviceAction.dataset.serviceAction}: demonstration action only. Confirm the service workflow with Benguet State University.`);
+}
+
+syncHeaderStudent();
+dashboardView.innerHTML = renderDashboard();
+renderModule(window.location.hash ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard" : "Dashboard", false);
+
+menuButton.addEventListener("click", () => setSidebarOpen(!sidebar.classList.contains("is-open")));
 closeButton.addEventListener("click", () => setSidebarOpen(false));
 scrim.addEventListener("click", () => setSidebarOpen(false));
 
@@ -299,12 +558,19 @@ searchBox.addEventListener("click", () => {
     searchInput.focus();
   }
 });
+searchInput.addEventListener("input", () => applySearch(searchInput.value));
 
 notificationButton.addEventListener("click", () => {
   const shouldOpen = notificationPopover.hidden;
   closePopovers(notificationPopover);
   notificationPopover.hidden = !shouldOpen;
   notificationButton.setAttribute("aria-expanded", String(shouldOpen));
+});
+profileButton.addEventListener("click", () => {
+  const shouldOpen = profilePopover.hidden;
+  closePopovers(profilePopover);
+  profilePopover.hidden = !shouldOpen;
+  profileButton.setAttribute("aria-expanded", String(shouldOpen));
 });
 
 scrollUpButton.addEventListener("click", () => scrollPageToEdge("top"));
@@ -315,24 +581,21 @@ window.addEventListener("resize", updatePageScrollControls);
 window.addEventListener("load", updatePageScrollControls);
 new ResizeObserver(updatePageScrollControls).observe(document.querySelector("#main-content"));
 
-profileButton.addEventListener("click", () => {
-  const shouldOpen = profilePopover.hidden;
-  closePopovers(profilePopover);
-  profilePopover.hidden = !shouldOpen;
-  profileButton.setAttribute("aria-expanded", String(shouldOpen));
-});
-
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".action-wrap")) closePopovers();
-  const moduleControl = event.target.closest("[data-module]");
-  if (moduleControl) {
+  handleClick(event);
+});
+document.addEventListener("change", (event) => {
+  if (event.target.id === "grades-semester") refreshSemester(event.target, document.querySelector("#grades-table"), "grades");
+  if (event.target.id === "records-semester") refreshSemester(event.target, document.querySelector("#records-table"), "records");
+});
+document.addEventListener("submit", (event) => {
+  if (event.target.id === "document-request-form") {
     event.preventDefault();
-    const moduleName = moduleControl.dataset.module;
-    if (!pages[moduleName]) {
-      showToast("This is not a connected portal action. Use the existing university system for account services.");
-      return;
-    }
-    renderModule(moduleName);
+    handleDocumentRequest(event.target);
+  } else if (event.target.id === "contact-form") {
+    event.preventDefault();
+    handleContactForm(event.target);
   }
 });
 
@@ -349,31 +612,23 @@ document.addEventListener("keydown", (event) => {
       first.focus();
     }
   }
-
   if (event.key === "Escape") {
     closePopovers();
     setSidebarOpen(false);
     searchBox.classList.remove("is-search-open");
     searchInput.blur();
   }
-  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+  if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     event.preventDefault();
     searchInput.focus();
   }
 });
 
-searchInput.addEventListener("input", () => applySearch(searchInput.value));
-
 window.addEventListener("popstate", () => {
-  const pageSlug = window.location.hash.slice(1);
-  const matchingModule = Object.keys(pages).find((moduleName) => slugify(moduleName) === pageSlug);
-  renderModule(matchingModule || "Dashboard", false);
+  const slug = window.location.hash.slice(1);
+  renderModule(Object.keys(pages).find((name) => slugify(name) === slug) || "Dashboard", false);
 });
-
 window.matchMedia("(min-width: 901px)").addEventListener("change", (event) => {
   if (event.matches) setSidebarOpen(false);
 });
-
-const initialSlug = window.location.hash.slice(1);
-const initialModule = Object.keys(pages).find((moduleName) => slugify(moduleName) === initialSlug);
-if (initialModule) renderModule(initialModule, false);
+updatePageScrollControls();
