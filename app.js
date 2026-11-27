@@ -12,9 +12,12 @@ const notificationButton = document.querySelector("#notification-button");
 const notificationPopover = document.querySelector("#notification-popover");
 const profileButton = document.querySelector("#profile-button");
 const profilePopover = document.querySelector("#profile-popover");
+const themeButton = document.querySelector("#theme-toggle");
 const dashboardView = document.querySelector("#dashboard-view");
 const moduleView = document.querySelector("#module-view");
 const pageTitle = document.querySelector(".portal-label");
+const themePreferenceKey = "bsu-student-portal-theme";
+const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 const pages = {
   Dashboard: { icon: "grid", category: "STUDENT SPACE", description: "Your studies, university services, and campus updates in one place." },
@@ -64,6 +67,20 @@ function showToast(message) {
   toastRegion.append(toast);
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.remove(), 3800);
+}
+
+function syncThemeToggle(theme = document.documentElement.dataset.theme || "light") {
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  themeButton.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+  themeButton.setAttribute("title", `Switch to ${nextTheme} mode`);
+  themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101713" : "#123b2a";
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  syncThemeToggle(theme);
 }
 
 function updatePageScrollControls() {
@@ -658,11 +675,28 @@ function handleClick(event) {
 }
 
 syncHeaderStudent();
+syncThemeToggle();
 renderModule(window.location.hash ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard" : "Dashboard", false);
 
 menuButton.addEventListener("click", () => setSidebarOpen(!sidebar.classList.contains("is-open")));
 closeButton.addEventListener("click", () => setSidebarOpen(false));
 scrim.addEventListener("click", () => setSidebarOpen(false));
+themeButton.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.themePreference = "saved";
+  applyTheme(theme);
+  try {
+    window.localStorage.setItem(themePreferenceKey, theme);
+  } catch (error) {
+    console.error("Unable to save the portal theme preference.", error);
+    showToast("Theme changed, but this browser could not save your preference.");
+  }
+});
+systemThemeQuery.addEventListener("change", (event) => {
+  if (document.documentElement.dataset.themePreference === "system") {
+    applyTheme(event.matches ? "dark" : "light");
+  }
+});
 
 searchBox.addEventListener("click", () => {
   if (window.matchMedia("(max-width: 680px)").matches) {

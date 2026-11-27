@@ -6,10 +6,28 @@
     <meta name="theme-color" content="#123b2a">
     <meta name="description" content="A responsive Benguet State University student portal demonstration with clearly labeled fictional student data.">
     <title>Student Portal — Benguet State University</title>
+    <script>
+      (() => {
+        const themePreferenceKey = "bsu-student-portal-theme";
+        const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        let savedTheme = null;
+        try {
+          savedTheme = window.localStorage.getItem(themePreferenceKey);
+        } catch (error) {
+          console.warn("The saved theme preference is unavailable in this browser.", error);
+        }
+        const hasSavedTheme = savedTheme === "light" || savedTheme === "dark";
+        const theme = hasSavedTheme ? savedTheme : systemPrefersDark ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themePreference = hasSavedTheme ? "saved" : "system";
+        document.documentElement.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101713" : "#123b2a";
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=student-card-04">
+    <link rel="stylesheet" href="styles.css?v=theme-system-02">
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -36,6 +54,7 @@
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></symbol>
     </svg>
 
     <div class="app-shell">
@@ -135,6 +154,10 @@
                   <button class="popover-public-link" type="button" data-module="Notifications">View all notifications <svg class="icon"><use href="#i-chevron"></use></svg></button>
               </section>
             </div>
+            <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+              <svg class="icon theme-icon-sun"><use href="#i-sun"></use></svg>
+              <svg class="icon theme-icon-moon"><use href="#i-moon"></use></svg>
+            </button>
             <span class="topbar-rule"></span>
             <div class="action-wrap">
               <button class="profile-button" id="profile-button" type="button" aria-expanded="false" aria-controls="profile-popover">
@@ -285,7 +308,7 @@
     </nav>
 
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
-    <script src="demo-data.js?v=student-card-04"></script>
-    <script src="app.js?v=student-card-04"></script>
+    <script src="demo-data.js?v=theme-system-02"></script>
+    <script src="app.js?v=theme-system-02"></script>
   </body>
 </html>
