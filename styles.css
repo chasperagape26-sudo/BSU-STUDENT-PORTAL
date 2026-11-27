@@ -661,7 +661,7 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .demo-id-field { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .demo-id-field strong { color: #354238; font-size: clamp(9px, 1.2vw, 12px); line-height: 1.35; overflow-wrap: anywhere; }
 .demo-id-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.demo-id-watermark { position: absolute; z-index: 2; top: 54%; left: 50%; width: max-content; max-width: 95%; padding: 5px 10px; border: 1px solid rgb(143 50 37 / 38%); background: rgb(255 255 255 / 36%); color: rgb(143 50 37 / 86%); font-size: clamp(9px, 1.7vw, 16px); font-weight: 900; letter-spacing: .6px; line-height: 1.25; text-align: center; text-shadow: 0 1px 1px rgb(255 255 255 / 90%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; }
+.demo-id-watermark { position: absolute; z-index: 2; top: 54%; left: 50%; width: max-content; max-width: 95%; padding: 5px 10px; color: rgb(143 50 37 / 42%); font-size: clamp(9px, 1.7vw, 16px); font-weight: 900; letter-spacing: .6px; line-height: 1.25; text-align: center; transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; }
 .demo-id-footer { display: flex; align-items: center; justify-content: space-between; min-height: 31px; gap: 8px; padding: 6px 15px; background: #123b2a; color: #f0d998; font-size: 7px; font-weight: 700; letter-spacing: .8px; }
 .demo-id-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
 .demo-id-disclaimer { margin: 11px 0 0; color: #755f36; font-size: 9px; font-weight: 600; line-height: 1.5; }
