@@ -644,6 +644,44 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .profile-fields, .settings-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin-top: 12px; }
 .profile-fields > div, .settings-summary > p { display: flex; flex-direction: column; min-width: 0; gap: 3px; padding: 11px 0; border-bottom: 1px solid #eff2ef; }
 .profile-fields strong, .settings-summary strong { overflow-wrap: anywhere; color: #47544a; font-size: 10px; font-weight: 600; }
+.demo-id-section { grid-column: 1 / -1; }
+.demo-id-card-wrap { width: 100%; max-width: 780px; margin: 4px auto 0; }
+.demo-id-card { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 330px; overflow: hidden; border: 2px solid #d4a843; border-radius: 12px; background: #f7f9f7; box-shadow: 0 8px 24px rgb(18 59 42 / 12%); isolation: isolate; }
+.demo-id-card-header { display: flex; align-items: center; min-height: 64px; gap: 12px; padding: 10px 18px; border-bottom: 3px solid #d4a843; background: #123b2a; color: #fff; }
+.demo-id-mark { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid #e6c876; border-radius: 50%; color: #f0d998; font-family: Manrope, sans-serif; font-size: 12px; font-weight: 800; flex: 0 0 auto; }
+.demo-id-card-header > span:last-child { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+.demo-id-card-header strong { font-family: Manrope, sans-serif; font-size: 12px; letter-spacing: .55px; }
+.demo-id-card-header small { color: #e6d49f; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.demo-id-card-content { display: grid; grid-template-columns: minmax(95px, 30%) minmax(0, 1fr); align-items: stretch; gap: clamp(12px, 3vw, 24px); padding: 18px 20px; }
+.demo-id-photo { display: block; width: 100%; height: 100%; min-height: 205px; max-height: 248px; border: 2px solid #d4a843; border-radius: 7px; background: #eaf1eb; object-fit: cover; object-position: center top; }
+.demo-id-details { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 9px; }
+.demo-id-label, .demo-id-field small { color: #78847b; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.demo-id-number { color: #14532d; font-family: Manrope, sans-serif; font-size: clamp(14px, 2vw, 20px); letter-spacing: .4px; overflow-wrap: anywhere; }
+.demo-id-name { color: #123b2a; font-family: Manrope, sans-serif; font-size: clamp(15px, 2.2vw, 22px); line-height: 1.2; overflow-wrap: anywhere; }
+.demo-id-field { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.demo-id-field strong { color: #354238; font-size: clamp(9px, 1.2vw, 12px); line-height: 1.35; overflow-wrap: anywhere; }
+.demo-id-field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.demo-id-watermark { position: absolute; z-index: 2; top: 54%; left: 50%; width: max-content; max-width: 95%; padding: 5px 10px; border: 1px solid rgb(143 50 37 / 38%); background: rgb(255 255 255 / 36%); color: rgb(143 50 37 / 86%); font-size: clamp(9px, 1.7vw, 16px); font-weight: 900; letter-spacing: .6px; line-height: 1.25; text-align: center; text-shadow: 0 1px 1px rgb(255 255 255 / 90%); transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; }
+.demo-id-footer { display: flex; align-items: center; justify-content: space-between; min-height: 31px; gap: 8px; padding: 6px 15px; background: #123b2a; color: #f0d998; font-size: 7px; font-weight: 700; letter-spacing: .8px; }
+.demo-id-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.demo-id-disclaimer { margin: 11px 0 0; color: #755f36; font-size: 9px; font-weight: 600; line-height: 1.5; }
+.demo-id-dialog { width: min(900px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 18px; overflow: auto; border: 1px solid #dce5dd; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgb(14 35 21 / 24%); }
+.demo-id-dialog::backdrop { background: rgb(13 31 19 / 72%); backdrop-filter: blur(2px); }
+.demo-id-card-large { min-height: 470px; }
+.demo-id-card-large .demo-id-card-header { min-height: 82px; padding: 14px 24px; }
+.demo-id-card-large .demo-id-mark { width: 52px; height: 52px; font-size: 15px; }
+.demo-id-card-large .demo-id-card-header strong { font-size: 17px; }
+.demo-id-card-large .demo-id-card-header small { font-size: 10px; }
+.demo-id-card-large .demo-id-card-content { grid-template-columns: minmax(170px, 30%) minmax(0, 1fr); padding: 24px 30px; }
+.demo-id-card-large .demo-id-photo { max-height: 310px; }
+.demo-id-card-large .demo-id-details { gap: 13px; }
+.demo-id-card-large .demo-id-label, .demo-id-card-large .demo-id-field small { font-size: 10px; }
+.demo-id-card-large .demo-id-number { font-size: 24px; }
+.demo-id-card-large .demo-id-name { font-size: 27px; }
+.demo-id-card-large .demo-id-field strong { font-size: 14px; }
+.demo-id-card-large .demo-id-watermark { font-size: clamp(13px, 2.2vw, 21px); }
+.demo-id-card-large .demo-id-footer { min-height: 40px; padding: 8px 22px; font-size: 9px; }
+.demo-id-dialog-close { display: flex; min-height: 44px; margin: 14px 0 0 auto; }
 .checkbox-label { display: grid !important; grid-template-columns: 18px minmax(0,1fr); align-items: start; gap: 8px !important; color: #68756c !important; font-weight: 400 !important; line-height: 1.5; }
 .checkbox-label input { width: 16px; min-height: 16px; margin: 0; accent-color: var(--forest); }
 .info-list p { display: flex; flex-direction: column; gap: 4px; padding: 11px 0; margin: 0; border-bottom: 1px solid #eef1ee; }
@@ -754,6 +792,38 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
   .profile-identity { flex-wrap: wrap; }
   .profile-identity > .status-badge { margin-left: 64px; }
   .profile-fields, .settings-summary { grid-template-columns: 1fr; }
+  .demo-id-card { min-height: 285px; border-radius: 9px; }
+  .demo-id-card-header { min-height: 53px; gap: 8px; padding: 8px 10px; }
+  .demo-id-mark { width: 34px; height: 34px; font-size: 10px; }
+  .demo-id-card-header strong { font-size: 9px; letter-spacing: .3px; }
+  .demo-id-card-header small { font-size: 6px; letter-spacing: .65px; }
+  .demo-id-card-content { grid-template-columns: minmax(72px, 29%) minmax(0, 1fr); gap: 10px; padding: 12px 10px; }
+  .demo-id-photo { min-height: 176px; max-height: 205px; }
+  .demo-id-details { gap: 7px; }
+  .demo-id-label, .demo-id-field small { font-size: 7px; }
+  .demo-id-number { font-size: 13px; }
+  .demo-id-name { font-size: 15px; }
+  .demo-id-field strong { font-size: 9px; }
+  .demo-id-field-pair { gap: 6px; }
+  .demo-id-watermark { max-width: 98%; padding: 4px 6px; font-size: clamp(7px, 2.1vw, 10px); letter-spacing: .25px; }
+  .demo-id-footer { min-height: 27px; padding: 5px 8px; font-size: 5px; letter-spacing: .35px; }
+  .demo-id-actions { flex-direction: column; }
+  .demo-id-actions .button { width: 100%; min-height: 44px; }
+  .demo-id-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); padding: 10px; }
+  .demo-id-card-large { min-height: 330px; }
+  .demo-id-card-large .demo-id-card-header { min-height: 55px; padding: 8px 10px; }
+  .demo-id-card-large .demo-id-mark { width: 34px; height: 34px; font-size: 10px; }
+  .demo-id-card-large .demo-id-card-header strong { font-size: 9px; }
+  .demo-id-card-large .demo-id-card-header small { font-size: 6px; }
+  .demo-id-card-large .demo-id-card-content { grid-template-columns: minmax(72px, 29%) minmax(0, 1fr); gap: 10px; padding: 12px 10px; }
+  .demo-id-card-large .demo-id-photo { min-height: 176px; max-height: 205px; }
+  .demo-id-card-large .demo-id-details { gap: 7px; }
+  .demo-id-card-large .demo-id-label, .demo-id-card-large .demo-id-field small { font-size: 7px; }
+  .demo-id-card-large .demo-id-number { font-size: 13px; }
+  .demo-id-card-large .demo-id-name { font-size: 15px; }
+  .demo-id-card-large .demo-id-field strong { font-size: 9px; }
+  .demo-id-card-large .demo-id-watermark { font-size: clamp(7px, 2.1vw, 10px); }
+  .demo-id-card-large .demo-id-footer { min-height: 27px; padding: 5px 8px; font-size: 5px; }
   .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
   .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
   .data-table tbody tr { padding: 7px 10px; border-bottom: 1px solid #e8ede8; }

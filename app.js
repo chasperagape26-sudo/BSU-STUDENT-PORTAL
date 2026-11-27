@@ -213,6 +213,22 @@ function renderDashboard() {
     </section>`;
 }
 
+function renderStudentIdCard(student, size = "") {
+  return `<div class="demo-id-card ${size}" role="img" aria-label="Demo student ID card for ${escapeHTML(student.name)}. Not valid for identification.">
+    <div class="demo-id-card-header"><span class="demo-id-mark">BSU</span><span><strong>BENGUET STATE UNIVERSITY</strong><small>STUDENT IDENTIFICATION · DEMONSTRATION</small></span></div>
+    <div class="demo-id-card-content"><img class="demo-id-photo" src="assets/alexandra-mae-santos-demo-portrait.png" width="146" height="205" alt="">
+      <div class="demo-id-details"><span class="demo-id-label">STUDENT ID</span><strong class="demo-id-number">${escapeHTML(student.id)}</strong>
+        <strong class="demo-id-name">${escapeHTML(student.name)}</strong>
+        <span class="demo-id-field"><small>PROGRAM</small><strong>${escapeHTML(student.program)}</strong></span>
+        <span class="demo-id-field"><small>COLLEGE</small><strong>${escapeHTML(student.college)}</strong></span>
+        <span class="demo-id-field-pair"><span class="demo-id-field"><small>YEAR LEVEL</small><strong>${escapeHTML(student.yearLevel)}</strong></span><span class="demo-id-field"><small>ACADEMIC YEAR</small><strong>${escapeHTML(student.academicYear)}</strong></span></span>
+      </div>
+    </div>
+    <div class="demo-id-watermark" aria-hidden="true">DEMO — NOT VALID FOR IDENTIFICATION</div>
+    <div class="demo-id-footer"><span>FICTIONAL STUDENT PROFILE</span><span>NOT UNIVERSITY-ISSUED</span></div>
+  </div>`;
+}
+
 function renderProfile() {
   const student = data.student;
   return `<div class="module-cards">
@@ -220,9 +236,15 @@ function renderProfile() {
       <div class="profile-identity"><span class="profile-large-avatar">${escapeHTML(student.initials)}</span><span><strong>${escapeHTML(student.name)}</strong><small>${escapeHTML(student.program)} · ${escapeHTML(student.yearLevel)}</small><span class="profile-id">${escapeHTML(student.id)}</span></span>${statusBadge("Active demo account")}</div>
       <div class="profile-fields"><div><small>COLLEGE</small><strong>${escapeHTML(student.college)}</strong></div><div><small>PROGRAM</small><strong>${escapeHTML(student.program)}</strong></div><div><small>YEAR LEVEL</small><strong>${escapeHTML(student.yearLevel)}</strong></div><div><small>ACADEMIC YEAR</small><strong>${escapeHTML(student.academicYear)}</strong></div><div><small>SEMESTER</small><strong>${escapeHTML(student.semester)}</strong></div><div><small>ENROLLMENT STATUS</small><strong>${escapeHTML(student.status)}</strong></div></div>
     </article>
+    <article class="module-card module-card-wide demo-id-section">${cardHeading("My Student ID", "A fictional student card for this portal demonstration.", "user")}
+      <div class="demo-id-card-wrap">${renderStudentIdCard(student)}</div>
+      <div class="demo-id-actions"><button class="button button-secondary" type="button" data-action="view-demo-id">View enlarged ID</button><button class="button button-primary" type="button" data-action="download-demo-id">Download Demo ID</button></div>
+      <p class="demo-id-disclaimer">DEMO — NOT VALID FOR IDENTIFICATION. This fictional card is not university-issued and is not connected to any BSU identification system.</p>
+    </article>
     <article class="module-card">${cardHeading("Contact information", "Edit sample contact details in this browser preview.", "file")}
       <form class="demo-form" id="contact-form"><label>Email address<input name="email" type="email" value="${escapeHTML(student.email)}" required autocomplete="email"></label><label>Mobile number<input name="phone" type="tel" value="${escapeHTML(student.phone)}" required autocomplete="tel"></label><label>Current address<input name="address" value="${escapeHTML(student.address)}" required autocomplete="street-address"></label><button class="button button-primary" type="submit">Save demo contact details</button><p class="form-help">Changes only update this demonstration session; no server or student record is modified.</p></form>
-    </article></div>`;
+    </article>
+    <dialog class="demo-id-dialog" id="student-id-dialog" aria-label="Enlarged demo student ID">${renderStudentIdCard(student, "demo-id-card-large")}<button class="button button-secondary demo-id-dialog-close" type="button" data-action="close-demo-id">Close preview</button></dialog></div>`;
 }
 
 function renderEnrollment() {
@@ -360,6 +382,7 @@ function syncHeaderStudent() {
 
 function renderModule(moduleName, updateHistory = true) {
   if (moduleName === "Dashboard") {
+    dashboardView.innerHTML = renderDashboard();
     dashboardView.hidden = false;
     moduleView.hidden = true;
     pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> Overview`;
@@ -474,6 +497,88 @@ function handleContactForm(form) {
   showToast("Demo contact details updated in this page session only.");
 }
 
+async function downloadDemoStudentId() {
+  const image = new Image();
+  image.src = "assets/alexandra-mae-santos-demo-portrait.png";
+  try {
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1000;
+    canvas.height = 640;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is unavailable.");
+
+    context.fillStyle = "#f7f9f7";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#123b2a";
+    context.fillRect(0, 0, canvas.width, 128);
+    context.fillStyle = "#d4a843";
+    context.fillRect(0, 128, canvas.width, 7);
+    context.fillStyle = "#ffffff";
+    context.beginPath();
+    context.arc(76, 64, 36, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#14532d";
+    context.font = "bold 28px Arial";
+    context.textAlign = "center";
+    context.fillText("BSU", 76, 74);
+    context.textAlign = "left";
+    context.fillStyle = "#ffffff";
+    context.font = "bold 30px Arial";
+    context.fillText("BENGUET STATE UNIVERSITY", 132, 58);
+    context.fillStyle = "#e7d59f";
+    context.font = "16px Arial";
+    context.fillText("STUDENT IDENTIFICATION · DEMONSTRATION", 132, 88);
+
+    context.drawImage(image, 48, 174, 245, 344);
+
+    const student = data.student;
+    const drawField = (label, value, y, valueSize = 23) => {
+      context.fillStyle = "#78847b";
+      context.font = "bold 14px Arial";
+      context.fillText(label, 336, y);
+      context.fillStyle = "#123b2a";
+      context.font = `bold ${valueSize}px Arial`;
+      context.fillText(value, 336, y + 31, 610);
+    };
+    drawField("STUDENT ID", student.id, 188, 28);
+    drawField("NAME", student.name, 265);
+    drawField("PROGRAM", student.program, 342);
+    drawField("COLLEGE", student.college, 419, 21);
+    drawField("YEAR LEVEL", student.yearLevel, 496);
+    drawField("ACADEMIC YEAR", student.academicYear, 573);
+
+    context.save();
+    context.translate(510, 366);
+    context.rotate(-0.2);
+    context.fillStyle = "rgba(143, 50, 37, 0.2)";
+    context.font = "bold 48px Arial";
+    context.textAlign = "center";
+    context.fillText("DEMO — NOT VALID", 0, 0);
+    context.fillText("FOR IDENTIFICATION", 0, 54);
+    context.restore();
+
+    context.fillStyle = "#123b2a";
+    context.fillRect(0, 610, canvas.width, 30);
+    context.fillStyle = "#f0d998";
+    context.font = "bold 14px Arial";
+    context.fillText("FICTIONAL STUDENT PROFILE · NOT UNIVERSITY-ISSUED", 28, 631);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("The browser could not create the PNG image.");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${student.name.replace(/\s+/g, "-")}-${student.id}.png`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Demo student ID image downloaded. It is not valid for identification.");
+  } catch (error) {
+    console.error("Unable to download the demo student ID image.", error);
+    showToast("Could not create the demo ID image. Please try again in a supported browser.");
+  }
+}
+
 function handleClick(event) {
   const moduleControl = event.target.closest("[data-module]");
   if (moduleControl) {
@@ -538,6 +643,12 @@ function handleClick(event) {
       window.print();
     } else if (action.dataset.action === "security-info") {
       showToast("For account security, use the official BSU portal. No password is collected or changed in this demo.");
+    } else if (action.dataset.action === "view-demo-id") {
+      document.querySelector("#student-id-dialog")?.showModal();
+    } else if (action.dataset.action === "close-demo-id") {
+      document.querySelector("#student-id-dialog")?.close();
+    } else if (action.dataset.action === "download-demo-id") {
+      downloadDemoStudentId();
     }
     return;
   }
@@ -547,7 +658,6 @@ function handleClick(event) {
 }
 
 syncHeaderStudent();
-dashboardView.innerHTML = renderDashboard();
 renderModule(window.location.hash ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard" : "Dashboard", false);
 
 menuButton.addEventListener("click", () => setSidebarOpen(!sidebar.classList.contains("is-open")));
