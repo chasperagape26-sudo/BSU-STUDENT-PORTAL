@@ -152,6 +152,7 @@ function renderDashboard() {
         <div class="feature-topline"><span class="feature-kicker">ACADEMIC SNAPSHOT</span><span class="sample-chip">DEMO DATA</span></div>
         <div class="status-layout"><div class="status-copy"><p class="status-label">ENROLLMENT STATUS</p><h2>${student.status === "Fully enrolled" ? "Enrolled" : escapeHTML(student.status)}<br>for this term<span class="gold-period">.</span></h2>
           <p class="status-description">${escapeHTML(student.program)} · ${escapeHTML(student.yearLevel)}. Your sample course registration and academic summary are ready to review.</p>
+          <div class="status-student-id"><span>STUDENT ID</span><strong>${escapeHTML(student.id)}</strong></div>
           <button class="button button-light" type="button" data-module="Enrollment">View enrollment ${icon("chevron")}</button></div>
           <div class="status-seal" aria-hidden="true"><span class="seal-ring">BSU <i>•</i> DEMO <i>•</i></span><span class="seal-core">${icon("leaf")}</span><span class="seal-year">2026</span></div></div>
         <div class="feature-bottom"><span>Fictional student account</span><span class="feature-bottom-right"><span class="small-status-dot"></span> Demonstration only</span></div>

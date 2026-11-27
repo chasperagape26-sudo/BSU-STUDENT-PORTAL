@@ -189,6 +189,9 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .status-copy h2 { margin: 0 0 7px; color: #fff; font-family: Manrope, sans-serif; font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -1px; line-height: 1.08; }
 .gold-period { color: #e5c670; }
 .status-description { max-width: 330px; margin: 0 0 15px; color: #c1d0c4; font-size: 10px; line-height: 1.55; }
+.status-student-id { display: flex; flex-direction: column; gap: 2px; margin: -5px 0 11px; }
+.status-student-id span { color: #a9beb0; font-size: 7px; font-weight: 700; letter-spacing: 1.15px; }
+.status-student-id strong { color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .35px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: 4px; font-size: 9px; font-weight: 700; cursor: pointer; transition: transform .16s, background .16s; }
 .button:active { transform: translateY(1px); }
 .button-light { border: 0; background: #fff; color: var(--deep); }
