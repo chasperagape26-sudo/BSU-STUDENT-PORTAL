@@ -392,6 +392,30 @@ function initializeSupabaseAuth() {
   }
 }
 
+async function loadVercelSupabaseConfig() {
+  if (window.location.protocol === "file:") return;
+
+  const response = await fetch("/api/supabase-config", {
+    headers: { Accept: "application/json" }
+  });
+  if (response.status === 404) return;
+  if (!response.ok) {
+    throw new Error(`Vercel Supabase configuration returned HTTP ${response.status}.`);
+  }
+
+  const config = await response.json();
+  if (!config || typeof config.url !== "string" || typeof config.publishableKey !== "string") {
+    throw new Error("Vercel returned an invalid Supabase client configuration.");
+  }
+
+  window.BSU_SUPABASE_CONFIG = Object.freeze({
+    ...window.BSU_SUPABASE_CONFIG,
+    url: config.url,
+    publishableKey: config.publishableKey,
+    signInFunction: config.signInFunction || "sign-in-with-university-id"
+  });
+}
+
 function validateDemoDataset(payload) {
   const requiredArrays = [
     "courses", "requirements", "semesters", "announcements", "activities",
@@ -427,11 +451,12 @@ async function loadDemoDataset() {
 async function initializePortal() {
   syncThemeToggle();
   updateRoleSupportNote();
-  initializeSupabaseAuth();
   demoDataStatus.textContent = "Loading the fictional preview from Supabase...";
   demoEntryButton.disabled = true;
 
   try {
+    await loadVercelSupabaseConfig();
+    initializeSupabaseAuth();
     data = await loadDemoDataset();
     syncHeaderStudent();
     const initialModule = window.location.hash
@@ -441,12 +466,16 @@ async function initializePortal() {
     demoEntryButton.disabled = false;
     demoDataStatus.textContent = "The fictional preview is live from Supabase. Its demo-only actions do not change university records.";
   } catch (error) {
-    console.error("Unable to load the Supabase demo dataset.", error);
+    console.error("Unable to initialize the Supabase portal.", error);
     data = null;
     demoEntryButton.disabled = true;
     demoDataStatus.textContent = supabaseClient
       ? "The demo preview is unavailable. Apply its migration, seed the demo dataset, then reload."
-      : "The demo preview is unavailable until Supabase is configured.";
+      : "Supabase configuration is unavailable. Check the deployment URL and publishable key, then reload.";
+    if (!supabaseClient) {
+      loginProviderHeading.textContent = "Supabase configuration is unavailable";
+      loginProviderNote.textContent = "Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
+    }
     showToast("Demo data could not be loaded from Supabase.");
   }
 }

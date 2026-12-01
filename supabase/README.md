@@ -1,10 +1,10 @@
 # Supabase setup
 
-This repository is currently a static GitHub Pages prototype. The Supabase migrations define a production-oriented starting schema for authentication, student academic records, finance, and campus services. The fictional portal preview is stored separately in `public.bsu_portal_demo_datasets`; it is not inserted into official student, academic, or finance tables. A successful account sign-in remains separate from the fictional demo preview.
+The portal is a static HTML/JavaScript app with a small Vercel API route for runtime client configuration. The Supabase migrations define a production-oriented starting schema for authentication, student academic records, finance, and campus services. The fictional portal preview is stored separately in `public.bsu_portal_demo_datasets`; it is not inserted into official student, academic, or finance tables. A successful account sign-in remains separate from the fictional demo preview.
 
 ## 1. Configure the browser client
 
-In `supabase-config.js`, set the Supabase project URL and its **publishable key** (or legacy `anon` key):
+For local development and non-Vercel static hosting, `supabase-config.js` contains the Supabase project URL and its **publishable key** (or legacy `anon` key):
 
 ```js
 window.BSU_SUPABASE_CONFIG = Object.freeze({
@@ -70,6 +70,14 @@ In Supabase Authentication settings:
 2. Set the site URL and redirect URLs for the deployed portal and your local development server.
 3. Keep email confirmation enabled for self-registration and configure Auth rate limits/CAPTCHA before public launch.
 
+The repository-root `.env` is ignored by Git and is for local Edge Function testing only. Add the project service-role key to `SUPABASE_SERVICE_ROLE_KEY` before starting the function:
+
+```powershell
+supabase functions serve sign-in-with-university-id --env-file .env
+```
+
+The browser does not load `.env`. On Vercel, `api/supabase-config.js` reads the URL and publishable key from Vercel environment variables; `supabase-config.js` remains the fallback for local and non-Vercel static hosting. Never copy the service-role key into browser configuration or expose it to browsers. For a deployed function, set secrets in Supabase Dashboard or with the Supabase CLI rather than committing `.env`.
+
 Set exact allowed browser origins, then deploy the ID sign-in function:
 
 ```powershell
@@ -81,7 +89,13 @@ Update `ALLOWED_ORIGINS` if the site uses a custom domain or another local devel
 
 Run the page through an HTTP development server such as VS Code Live Server (`http://localhost:5500`); opening it as `file:///...` is not a supported sign-in origin.
 
-## 5. Create an administrator and approve accounts
+## 5. Connect the portal deployment on Vercel
+
+The Vercel API route at `api/supabase-config.js` reads `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the Vercel project environment and returns only those browser-safe values. In Vercel, add both variables to the Development, Preview, and Production environments you use, then redeploy. The portal requests this route at startup and retains `supabase-config.js` as a fallback for non-Vercel static hosting.
+
+Do not add `SUPABASE_SERVICE_ROLE_KEY` to Vercel or expose it through the API route. Keep it in Supabase Edge Function secrets. After Vercel provides the deployed origin, add that exact origin to the Supabase `ALLOWED_ORIGINS` secret before deploying the sign-in function; the function intentionally does not allow wildcard origins.
+
+## 6. Create an administrator and approve accounts
 
 Create the first administrator in Supabase Authentication (for example, invite the administrator's email). Add `{"portal_source":"bsu-student-portal","full_name":"Administrator Name"}` as that user's **user metadata** so the trigger creates a pending portal profile. Find that user's Auth UUID, then run this once in the SQL Editor:
 
@@ -119,7 +133,7 @@ where user_id = 'AUTH_USER_UUID';
 
 Use `teacher` or `faculty_staff` only after verifying the appropriate role. A denied request should remain inactive; set its request status to `denied`. University IDs are normalized to uppercase. A profile with a pending or suspended status cannot sign in.
 
-## 6. Current boundaries
+## 7. Current boundaries
 
 - Admin invitations and self-registration are supported; every new account is pending until approved.
 - Account passwords are handled by Supabase Auth. The page does not store passwords. The SDK may persist Auth session tokens in browser storage.
