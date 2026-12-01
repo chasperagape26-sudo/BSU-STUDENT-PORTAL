@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=supabase-setup-01">
+    <link rel="stylesheet" href="styles.css?v=password-recovery-01">
   </head>
   <body>
     <a class="skip-link" href="#welcome-heading" id="skip-link">Skip to content</a>
@@ -115,7 +115,10 @@
             <label class="login-label" for="login-id">ID Number</label>
             <input class="login-input" id="login-id" name="university-id" type="text" inputmode="text" placeholder="Enter your university ID" required autocomplete="username" autocapitalize="off" spellcheck="false">
 
-            <label class="login-label password-label" for="login-password">Password</label>
+            <div class="password-label-row">
+              <label class="login-label password-label" for="login-password">Password</label>
+              <button class="forgot-password-button" id="forgot-password-button" type="button">Forgot password?</button>
+            </div>
             <span class="password-input-wrap">
               <input class="login-input" id="login-password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
               <button class="password-visibility" id="password-visibility" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon"><use href="#i-eye"></use></svg></button>
@@ -125,6 +128,25 @@
               <button class="button button-primary login-submit" type="submit">Sign In to Portal <svg class="icon"><use href="#i-chevron"></use></svg></button>
             </div>
           </form>
+
+          <section class="password-setup-state" id="password-setup-state" aria-labelledby="password-setup-heading" hidden>
+            <span class="login-kicker">SECURE ACCOUNT SETUP</span>
+            <h3 id="password-setup-heading">Set your password</h3>
+            <p class="password-setup-intro">Choose a new password for your portal account. This link can only update the account verified by Supabase.</p>
+            <form class="password-setup-form" id="password-setup-form">
+              <label class="login-label" for="new-password">New password</label>
+              <input class="login-input" id="new-password" name="new-password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-requirements">
+              <p class="password-requirements" id="password-requirements">Use at least 8 characters.</p>
+
+              <label class="login-label" for="confirm-new-password">Confirm new password</label>
+              <input class="login-input" id="confirm-new-password" name="confirm-new-password" type="password" required minlength="8" autocomplete="new-password">
+              <p class="auth-message" id="password-setup-message" role="status" aria-live="polite" hidden></p>
+              <div class="login-actions">
+                <button class="button button-primary login-submit" id="save-new-password" type="submit">Save new password</button>
+              </div>
+            </form>
+            <button class="button button-secondary password-setup-done" id="password-setup-done" type="button" hidden>Return to sign in</button>
+          </section>
 
           <section class="authenticated-state" id="authenticated-state" aria-labelledby="authenticated-heading" hidden>
             <span class="login-kicker">SUPABASE AUTHENTICATED</span>
@@ -182,6 +204,23 @@
         <div class="account-request-actions">
           <button class="button button-secondary" id="cancel-account-request" type="button">Cancel</button>
           <button class="button button-primary" id="submit-account-request" type="submit">Submit request</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="account-request-dialog password-reset-dialog" id="password-reset-dialog" aria-labelledby="password-reset-heading">
+      <form class="password-reset-form" id="password-reset-form">
+        <div class="account-request-heading">
+          <div><span class="login-kicker">ACCOUNT ACCESS</span><h2 id="password-reset-heading">Reset your password</h2></div>
+          <button class="button button-secondary" id="close-password-reset" type="button" aria-label="Close password reset form">Close</button>
+        </div>
+        <p class="account-request-intro">Enter the email address linked to your portal account. If it is eligible, Supabase will email a secure password reset link.</p>
+        <label class="login-label" for="password-reset-email">Email address</label>
+        <input class="login-input" id="password-reset-email" name="email" type="email" required autocomplete="email">
+        <p class="auth-message" id="password-reset-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-request-actions">
+          <button class="button button-secondary" id="cancel-password-reset" type="button">Cancel</button>
+          <button class="button button-primary" id="submit-password-reset" type="submit">Send reset link</button>
         </div>
       </form>
     </dialog>
@@ -298,7 +337,7 @@
                 <strong id="profile-menu-name">Alexandra Mae Santos</strong>
                 <p id="profile-menu-program">BS Information Technology · demo account</p>
                 <button type="button" data-module="Account settings">View account settings</button>
-                <button type="button" data-action="return-to-welcome">Return to welcome screen</button>
+                <button type="button" data-action="sign-out">Log out</button>
                 <a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Official BSU website <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
               </section>
             </div>
@@ -440,6 +479,6 @@
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js?v=setup-01"></script>
-    <script src="app.js?v=vercel-supabase-config-01"></script>
+    <script src="app.js?v=logout-01"></script>
   </body>
 </html>

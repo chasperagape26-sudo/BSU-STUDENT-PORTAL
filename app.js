@@ -22,6 +22,10 @@ const loginForm = document.querySelector("#portal-login-form");
 const loginIdInput = document.querySelector("#login-id");
 const loginPasswordInput = document.querySelector("#login-password");
 const authMessage = document.querySelector("#auth-message");
+const passwordSetupState = document.querySelector("#password-setup-state");
+const passwordSetupForm = document.querySelector("#password-setup-form");
+const passwordSetupMessage = document.querySelector("#password-setup-message");
+const passwordSetupDoneButton = document.querySelector("#password-setup-done");
 const passwordVisibilityButton = document.querySelector("#password-visibility");
 const authenticatedState = document.querySelector("#authenticated-state");
 const authenticatedAccount = document.querySelector("#authenticated-account");
@@ -31,14 +35,20 @@ const loginHeadingDescription = document.querySelector("#login-heading-descripti
 const requestAccountButton = document.querySelector("#request-account-button");
 const demoEntryButton = document.querySelector("#open-demo-portal");
 const demoDataStatus = document.querySelector("#demo-data-status");
+const loginDemoActions = document.querySelector(".login-demo-actions");
 const accountRequestDialog = document.querySelector("#account-request-dialog");
 const accountRequestForm = document.querySelector("#account-request-form");
 const accountRequestMessage = document.querySelector("#account-request-message");
+const passwordResetDialog = document.querySelector("#password-reset-dialog");
+const passwordResetForm = document.querySelector("#password-reset-form");
+const passwordResetMessage = document.querySelector("#password-reset-message");
 const pageScrollControls = document.querySelector(".page-scroll-controls");
 const skipLink = document.querySelector("#skip-link");
 const themePreferenceKey = "bsu-student-portal-theme";
 const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const authCallbackType = new URLSearchParams(window.location.hash.slice(1)).get("type");
 let supabaseClient = null;
+let passwordFlowActive = false;
 
 const pages = {
   Dashboard: { icon: "grid", category: "STUDENT SPACE", description: "Your studies, university services, and campus updates in one place." },
@@ -160,6 +170,18 @@ function setAuthMessage(message) {
   authMessage.hidden = false;
 }
 
+function setPasswordSetupMessage(message, isError = false) {
+  passwordSetupMessage.textContent = message;
+  passwordSetupMessage.classList.toggle("is-success", !isError);
+  passwordSetupMessage.hidden = false;
+}
+
+function setPasswordResetMessage(message, isError = false) {
+  passwordResetMessage.textContent = message;
+  passwordResetMessage.classList.toggle("is-success", !isError);
+  passwordResetMessage.hidden = false;
+}
+
 function setAccountRequestMessage(message, isError = false) {
   accountRequestMessage.textContent = message;
   accountRequestMessage.classList.toggle("is-success", !isError);
@@ -188,23 +210,45 @@ async function loadAuthenticatedProfile(userId) {
 }
 
 function showAuthenticatedProfile(profile) {
+  if (passwordFlowActive) {
+    showPasswordSetupForm();
+    return;
+  }
+
   const name = profile.full_name || "Portal account";
   const identifier = profile.university_id ? ` · ${profile.university_id}` : "";
   const role = profile.role === "faculty_staff" ? "Faculty & Staff" : profile.role;
   authenticatedAccount.textContent = `${name}${identifier} · ${role}`;
+  passwordSetupState.hidden = true;
   authenticatedState.hidden = false;
   loginForm.hidden = true;
   document.querySelector(".login-demo-notice").hidden = true;
   requestAccountButton.hidden = true;
+  loginDemoActions.hidden = false;
   loginHeadingDescription.textContent = "Live student records are not connected in this prototype.";
   authMessage.hidden = true;
 }
 
+function showPasswordSetupForm() {
+  passwordSetupState.hidden = false;
+  passwordSetupForm.hidden = false;
+  passwordSetupDoneButton.hidden = true;
+  passwordSetupMessage.hidden = true;
+  authenticatedState.hidden = true;
+  loginForm.hidden = true;
+  document.querySelector(".login-demo-notice").hidden = true;
+  requestAccountButton.hidden = true;
+  loginDemoActions.hidden = true;
+  loginHeadingDescription.textContent = "Create a password to secure your portal account.";
+}
+
 function showLoginForm() {
+  passwordSetupState.hidden = true;
   authenticatedState.hidden = true;
   loginForm.hidden = false;
   document.querySelector(".login-demo-notice").hidden = false;
   requestAccountButton.hidden = false;
+  loginDemoActions.hidden = false;
   loginHeadingDescription.textContent = "Choose your account type to continue.";
 }
 
@@ -360,24 +404,21 @@ async function handleAccountRequest(event) {
   }
 }
 
-async function handleSupabaseSignOut() {
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
-  } catch (error) {
-    console.error("Supabase sign-out failed.", error);
-    showToast("Sign-out could not be completed. Please try again.");
-    return;
+async function handlePortalSignOut() {
+  if (supabaseClient) {
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
+    } catch (error) {
+      console.error("Supabase sign-out failed.", error);
+      showToast("Sign-out could not be completed. Please try again.");
+      return;
+    }
   }
-  loginForm.reset();
-  loginPasswordInput.type = "password";
-  passwordVisibilityButton.setAttribute("aria-label", "Show password");
-  passwordVisibilityButton.setAttribute("title", "Show password");
-  passwordVisibilityButton.setAttribute("aria-pressed", "false");
-  passwordVisibilityButton.querySelector("use").setAttribute("href", "#i-eye");
-  authMessage.hidden = true;
+
+  passwordFlowActive = false;
   showLoginForm();
-  updateRoleSupportNote();
+  returnToWelcome();
 }
 
 function initializeSupabaseAuth() {
@@ -385,11 +426,114 @@ function initializeSupabaseAuth() {
   if (supabaseClient) {
     loginProviderHeading.textContent = "Supabase client settings found";
     loginProviderNote.textContent = "The fictional preview is loaded separately from Supabase. It does not expose official student records.";
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      const callbackSession = ["SIGNED_IN", "INITIAL_SESSION"].includes(event) && Boolean(session);
+      if (event === "PASSWORD_RECOVERY"
+        || (callbackSession && ["invite", "recovery"].includes(authCallbackType))) {
+        passwordFlowActive = true;
+        showPasswordSetupForm();
+      } else if (event === "INITIAL_SESSION"
+        && ["invite", "recovery"].includes(authCallbackType) && !session) {
+        setAuthMessage("This account link could not be verified or has expired. Request a new reset link or contact the portal administrator.");
+      }
+    });
     void restoreSupabaseSession();
   } else {
     loginProviderHeading.textContent = "Supabase is not configured";
     loginProviderNote.textContent = "Add the project URL and publishable key to load the demo preview. Do not enter credentials until sign-in is configured.";
   }
+}
+
+async function handlePasswordResetRequest(event) {
+  event.preventDefault();
+  passwordResetMessage.hidden = true;
+
+  if (!supabaseClient) {
+    setPasswordResetMessage("Password recovery is unavailable because Supabase is not configured.", true);
+    return;
+  }
+
+  const submitButton = document.querySelector("#submit-password-reset");
+  const email = String(new FormData(passwordResetForm).get("email") || "").trim();
+  submitButton.disabled = true;
+  submitButton.setAttribute("aria-busy", "true");
+  submitButton.textContent = "Sending...";
+
+  try {
+    const redirectTo = new URL("/", window.location.origin).toString();
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+
+    passwordResetForm.reset();
+    setPasswordResetMessage("If an account is registered with that email, a secure reset link will be sent. Check your inbox and spam folder.");
+  } catch (error) {
+    console.error("Supabase password recovery request failed.", error);
+    setPasswordResetMessage("The reset request could not be sent. Check your connection and try again.", true);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+    submitButton.textContent = "Send reset link";
+  }
+}
+
+async function handlePasswordSetup(event) {
+  event.preventDefault();
+  passwordSetupMessage.hidden = true;
+
+  if (!supabaseClient || !passwordFlowActive) {
+    setPasswordSetupMessage("Open the secure password reset link from your email before setting a password.", true);
+    return;
+  }
+
+  const formData = new FormData(passwordSetupForm);
+  const password = String(formData.get("new-password") || "");
+  const confirmation = String(formData.get("confirm-new-password") || "");
+  if (password !== confirmation) {
+    setPasswordSetupMessage("The passwords do not match.", true);
+    passwordSetupForm.querySelector("#confirm-new-password").focus();
+    return;
+  }
+
+  const submitButton = document.querySelector("#save-new-password");
+  submitButton.disabled = true;
+  submitButton.setAttribute("aria-busy", "true");
+  submitButton.textContent = "Saving...";
+
+  try {
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw error;
+
+    passwordSetupForm.reset();
+    passwordSetupForm.hidden = true;
+    passwordSetupDoneButton.hidden = false;
+    setPasswordSetupMessage("Your password has been updated. Return to sign in, then use your university ID and new password.");
+  } catch (error) {
+    console.error("Supabase password update failed.", error);
+    setPasswordSetupMessage("Your password could not be updated. Check the password requirements and confirm the recovery link is still valid.", true);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+    submitButton.textContent = "Save new password";
+  }
+}
+
+async function finishPasswordSetup() {
+  try {
+    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+    if (error) throw error;
+  } catch (error) {
+    console.error("Unable to close the password recovery session.", error);
+    setPasswordSetupMessage("Your password was updated, but this recovery session could not be closed. Try again or close this browser tab before signing in.", true);
+    return;
+  }
+
+  passwordFlowActive = false;
+  passwordSetupForm.reset();
+  passwordSetupForm.hidden = false;
+  passwordSetupDoneButton.hidden = true;
+  showLoginForm();
+  setAuthMessage("Your password has been updated. Sign in with your university ID and new password.");
+  loginIdInput.focus();
 }
 
 async function loadVercelSupabaseConfig() {
@@ -1111,8 +1255,8 @@ function handleClick(event) {
       document.querySelector("#student-id-dialog")?.close();
     } else if (action.dataset.action === "download-demo-id") {
       downloadDemoStudentId();
-    } else if (action.dataset.action === "return-to-welcome") {
-      returnToWelcome();
+    } else if (action.dataset.action === "sign-out") {
+      void handlePortalSignOut();
     }
     return;
   }
@@ -1143,7 +1287,19 @@ systemThemeQuery.addEventListener("change", (event) => {
 
 loginForm.addEventListener("submit", handlePortalSignIn);
 document.querySelector("#open-demo-portal").addEventListener("click", openDemoPortal);
-document.querySelector("#supabase-sign-out").addEventListener("click", handleSupabaseSignOut);
+document.querySelector("#supabase-sign-out").addEventListener("click", handlePortalSignOut);
+document.querySelector("#forgot-password-button").addEventListener("click", () => {
+  passwordResetForm.reset();
+  passwordResetMessage.hidden = true;
+  passwordResetMessage.classList.remove("is-success");
+  passwordResetDialog.showModal();
+  document.querySelector("#password-reset-email").focus();
+});
+document.querySelector("#close-password-reset").addEventListener("click", () => passwordResetDialog.close());
+document.querySelector("#cancel-password-reset").addEventListener("click", () => passwordResetDialog.close());
+passwordResetForm.addEventListener("submit", handlePasswordResetRequest);
+passwordSetupForm.addEventListener("submit", handlePasswordSetup);
+passwordSetupDoneButton.addEventListener("click", finishPasswordSetup);
 document.querySelector("#request-account-button").addEventListener("click", () => {
   accountRequestMessage.hidden = true;
   accountRequestDialog.showModal();

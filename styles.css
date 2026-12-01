@@ -1156,7 +1156,10 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .role-option input:focus-visible + .role-option-content { outline: 3px solid #d4a843; outline-offset: 3px; }
 .role-support-note { min-height: 13px; margin: 6px 0 0; color: #89938b; font-size: 8px; line-height: 1.45; }
 .login-label { display: block; margin: 0 0 5px; color: #4b584e; font-size: 9px; font-weight: 700; }
-.password-label { margin-top: 12px; }
+.password-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.password-label { margin: 0 0 5px; }
+.forgot-password-button { padding: 0; margin: 0 0 5px; border: 0; background: transparent; color: #1c5a31; font-size: 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.forgot-password-button:hover { color: #9a792e; }
 .login-input { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #dfe6df; border-radius: 6px; background: #fff; color: #29372d; font-size: 11px; transition: border-color .16s ease, box-shadow .16s ease; }
 .login-input::placeholder { color: #a0aaa2; }
 .login-input:focus { border-color: #548260; outline: 0; box-shadow: 0 0 0 3px rgb(35 122 69 / 12%); }
@@ -1168,6 +1171,12 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .auth-message { padding: 9px 10px; margin: 11px 0 0; border: 1px solid #e7c9c4; border-radius: 5px; background: #fff5f3; color: #773c34; font-size: 9px; line-height: 1.5; }
 .auth-message[hidden] { display: none; }
 .auth-message.is-success { border-color: #b6d0bb; background: #f0f7f1; color: #285d35; }
+[data-theme="dark"] .forgot-password-button { color: #d7bc6d; }
+[data-theme="dark"] .forgot-password-button:hover { color: #f1d88e; }
+[data-theme="dark"] .password-setup-state { border-color: #35473a; background: #202b24; }
+[data-theme="dark"] .password-setup-state h3 { color: #e7eee8; }
+[data-theme="dark"] .password-setup-intro,
+[data-theme="dark"] .password-requirements { color: #bdc9c0; }
 .login-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 .login-actions .button { width: 100%; min-width: 0; min-height: 46px; justify-content: center; gap: 5px; padding: 0 6px; border-radius: 6px; font-size: 8.5px; }
 .login-actions .button:disabled,
@@ -1180,6 +1189,7 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .demo-entry-button { border-color: #dfe7df; background: #f3f7f3; color: #1c5a31; }
 .demo-entry-button:hover { background: #e8f0e9; }
 .login-demo-actions { margin-top: 8px; }
+.login-demo-actions[hidden] { display: none; }
 .request-account-button { display: block; padding: 0; margin: 11px auto 0; border: 0; background: transparent; color: #1c5a31; font-size: 9px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .request-account-button[hidden] { display: none; }
 .request-account-button:hover { color: #9a792e; }
@@ -1190,6 +1200,20 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .authenticated-state .authenticated-account { margin-bottom: 8px; color: #234731; font-weight: 700; }
 .authenticated-state .authenticated-data-note { padding-top: 8px; border-top: 1px solid #dfe8df; }
 .sign-out-button { width: 100%; min-height: 42px; margin-top: 12px; }
+.password-setup-state { padding: 14px; border: 1px solid #dfe8df; border-radius: 7px; background: #f6f9f6; }
+.password-setup-state[hidden],
+.password-setup-form[hidden],
+.password-setup-done[hidden] { display: none; }
+.password-setup-state h3 { margin: 5px 0 7px; color: #123b2a; font-family: Manrope, sans-serif; font-size: 17px; }
+.password-setup-intro { margin: 0 0 8px; color: #526056; font-size: 10px; line-height: 1.55; }
+.password-setup-form { display: grid; }
+.password-setup-form .login-label { margin-top: 9px; }
+.password-setup-form .login-input { margin-bottom: 3px; }
+.password-requirements { margin: 2px 0 0; color: #758078; font-size: 8px; }
+.password-setup-form .login-actions { margin-top: 10px; }
+.password-setup-done { width: 100%; min-height: 42px; margin-top: 12px; justify-content: center; }
+.password-reset-form { display: grid; }
+.password-reset-form .login-input { margin-bottom: 9px; }
 .account-request-dialog { width: min(460px, calc(100vw - 28px)); max-width: none; max-height: min(88vh, 760px); padding: 24px; margin: auto; overflow-y: auto; border: 1px solid #dfe6df; border-radius: 10px; background: #fff; color: #202a24; box-shadow: 0 24px 80px rgb(3 18 10 / 28%); }
 .account-request-dialog::backdrop { background: rgb(5 18 10 / 68%); backdrop-filter: blur(2px); }
 .account-request-form { display: grid; }
@@ -1284,7 +1308,7 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
   .role-fieldset { margin-bottom: 9px; }
   .role-fieldset legend { margin-bottom: 5px; }
   .role-support-note { min-height: 11px; margin-top: 4px; }
-  .password-label { margin-top: 9px; }
+  .password-label-row { margin-top: 9px; }
   .role-option-content { min-height: 54px; font-size: 8px; }
   .login-input,
   .login-actions .button { min-height: 44px; }

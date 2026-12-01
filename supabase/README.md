@@ -49,7 +49,7 @@ The role selected during registration is only a request. It cannot grant permiss
 
 ## 3. Seed and load the fictional portal preview
 
-`supabase/seed.sql` upserts the fictional dataset formerly bundled in `demo-data.js`. It only writes to `bsu_portal_demo_datasets`; browser clients can read the active dataset but cannot write to it. Do not put real student records in this table.
+`supabase/seed.sql` upserts the fictional dataset formerly bundled in `demo-data.js` and the profile for the existing Alexandra Mae Santos demo Auth account. The profile seed runs only if its Auth UUID exists in the project; it never creates Auth users or passwords. It does not insert official student, academic, or finance records. Browser clients can read the active demo dataset but cannot write to it.
 
 For a local Supabase database, the configured seed runs on reset:
 
@@ -69,6 +69,8 @@ In Supabase Authentication settings:
 1. Enable the Email provider; it is the underlying Supabase credential for university-ID sign-in.
 2. Set the site URL and redirect URLs for the deployed portal and your local development server.
 3. Keep email confirmation enabled for self-registration and configure Auth rate limits/CAPTCHA before public launch.
+
+The sign-in screen's **Forgot password?** action sends a Supabase Auth recovery email. Add the portal origin to Auth's redirect URL allowlist and configure a production SMTP provider so recovery emails reliably reach account holders. The link returns to the portal, where the verified recovery session can set a new password; users then sign in with their university ID and new password. Reset requests use a generic response and do not reveal whether an email is registered.
 
 The repository-root `.env` is ignored by Git and is for local Edge Function testing only. Add the project service-role key to `SUPABASE_SERVICE_ROLE_KEY` before starting the function:
 
@@ -137,8 +139,8 @@ Use `teacher` or `faculty_staff` only after verifying the appropriate role. A de
 
 - Admin invitations and self-registration are supported; every new account is pending until approved.
 - Account passwords are handled by Supabase Auth. The page does not store passwords. The SDK may persist Auth session tokens in browser storage.
+- Password recovery is handled by Supabase Auth: users request a recovery email, choose a password from the verified recovery session, then return to university-ID sign-in.
 - The role selector is checked against the administrator-assigned profile role; it does not grant a role.
 - The student demo remains a separate fictional preview fetched from its dedicated public dataset. Academic modules do not read official academic or finance tables yet; the domain migrations provide database structure and access policies only.
-- Password recovery is not exposed in the prototype; administrators can use Supabase Auth's recovery controls.
 - The database structure does not itself configure ID-to-email sign-in, deploy the Edge Function, provision accounts, or synchronize student information systems.
 - Before using real student records, validate this starter schema and its RLS policies with the university's database/security administrators, then configure ID verification, data retention, rate limits, CAPTCHA, and any required official integrations.
