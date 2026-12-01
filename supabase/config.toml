@@ -1,0 +1,8 @@
+project_id = "bsu-student-portal"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[functions.sign-in-with-university-id]
+verify_jwt = false

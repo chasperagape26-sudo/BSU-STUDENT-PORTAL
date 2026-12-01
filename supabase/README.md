@@ -1,0 +1,130 @@
+# Supabase setup
+
+This repository is currently a static GitHub Pages prototype. The Supabase migrations define a production-oriented starting schema for authentication, student academic records, finance, and campus services. The fictional portal preview is stored separately in `public.bsu_portal_demo_datasets`; it is not inserted into official student, academic, or finance tables. A successful account sign-in remains separate from the fictional demo preview.
+
+## 1. Configure the browser client
+
+In `supabase-config.js`, set the Supabase project URL and its **publishable key** (or legacy `anon` key):
+
+```js
+window.BSU_SUPABASE_CONFIG = Object.freeze({
+  url: "https://YOUR_PROJECT_REF.supabase.co",
+  publishableKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY",
+  signInFunction: "sign-in-with-university-id"
+});
+```
+
+These two values are public client configuration and will be visible in the static site. Never put a `service_role` or `sb_secret_` key in this file, HTML, JavaScript, or GitHub Pages.
+The client accepts standard `*.supabase.co` project URLs (or localhost during development). If your project uses a custom Supabase domain, explicitly review and adjust the host check in `getSupabaseClient()` before using it.
+
+## 2. Apply the database migrations
+
+Install the Supabase CLI, then from the repository root:
+
+```powershell
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+```
+
+The first migration, `20261202000000_profiles_and_registration.sql`, creates:
+
+- `public.bsu_portal_profiles`: trusted role, account status, and administrator-verified university ID. The BSU-specific name avoids colliding with existing project tables.
+- `public.bsu_portal_registration_requests`: user-submitted requests, kept pending until an administrator reviews them.
+- Row-level security policies: users can read their own profile/request; only active administrators can review requests or change trusted profile fields.
+- An Auth trigger that creates a pending profile only for accounts marked `portal_source: "bsu-student-portal"`, avoiding unrelated users in a shared Supabase project.
+
+The additional migrations create these namespaced tables:
+
+- `20261202010000_academic_records.sql`: colleges, programs, academic years/terms, courses, sections and class meetings, student records, enrollments, grades, and academic requirements.
+- `20261202020000_financial_records.sql`: term assessments, itemized fees, and payment transactions.
+- `20261202030000_campus_services_and_notifications.sql`: announcements, calendar events, service directory, document types/requests, notifications, notification preferences, and activity history.
+- `20261202040000_public_demo_dataset.sql`: a read-only public dataset table containing only the fictional student preview.
+
+Each domain migration enables RLS, limits student reads to their own records, and reserves official academic/financial writes for administrators or trusted server-side code. Student self-service writes are limited to contact details, account preferences, notification read state, and document requests. Payment records must only be written by a trusted server or administrator; never trust a browser-submitted payment status.
+
+No example college, course, grade, student, balance, or transaction is inserted. Populate authoritative records only after the university confirms the data source and an administrator verifies the accounts. The earlier profile migration is already recorded on the linked project; `supabase db push` will apply only the newer pending files.
+
+The role selected during registration is only a request. It cannot grant permissions. New accounts remain pending and cannot use university-ID sign-in until an administrator verifies the ID and activates the profile.
+
+## 3. Seed and load the fictional portal preview
+
+`supabase/seed.sql` upserts the fictional dataset formerly bundled in `demo-data.js`. It only writes to `bsu_portal_demo_datasets`; browser clients can read the active dataset but cannot write to it. Do not put real student records in this table.
+
+For a local Supabase database, the configured seed runs on reset:
+
+```powershell
+supabase start
+supabase db reset
+```
+
+For the linked hosted project, first apply pending migrations with `supabase db push`, then run the contents of `supabase/seed.sql` in that project's Supabase SQL Editor. The CLI's local seed configuration does not automatically seed a hosted database. Do not run `supabase db reset` against a hosted project.
+
+After the demo migration and seed are applied, the portal fetches the active payload using the browser's publishable key. The demo entry remains disabled and displays an unavailable status if Supabase is unconfigured, the migration is missing, or no active dataset is seeded; it does not fall back to bundled student data.
+
+## 4. Configure Auth and the Edge Function
+
+In Supabase Authentication settings:
+
+1. Enable the Email provider; it is the underlying Supabase credential for university-ID sign-in.
+2. Set the site URL and redirect URLs for the deployed portal and your local development server.
+3. Keep email confirmation enabled for self-registration and configure Auth rate limits/CAPTCHA before public launch.
+
+Set exact allowed browser origins, then deploy the ID sign-in function:
+
+```powershell
+supabase secrets set ALLOWED_ORIGINS="https://chasperagape26-sudo.github.io,http://localhost:5500,http://127.0.0.1:5500"
+supabase functions deploy sign-in-with-university-id
+```
+
+Update `ALLOWED_ORIGINS` if the site uses a custom domain or another local development port. The Edge Function uses Supabase's server-side `SUPABASE_URL`, `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`), and `SUPABASE_SERVICE_ROLE_KEY` environment values. The service-role key stays on Supabase and is never sent to the browser. The function resolves an active ID privately, does not return the account email, and sends credentials to Supabase Auth over HTTPS.
+
+Run the page through an HTTP development server such as VS Code Live Server (`http://localhost:5500`); opening it as `file:///...` is not a supported sign-in origin.
+
+## 5. Create an administrator and approve accounts
+
+Create the first administrator in Supabase Authentication (for example, invite the administrator's email). Add `{"portal_source":"bsu-student-portal","full_name":"Administrator Name"}` as that user's **user metadata** so the trigger creates a pending portal profile. Find that user's Auth UUID, then run this once in the SQL Editor:
+
+```sql
+update public.bsu_portal_profiles
+set role = 'admin', status = 'active'
+where id = 'AUTH_USER_UUID';
+```
+
+For an invited student/staff account, add the same `portal_source` marker to its user metadata, then use the Auth UUID and verified university ID to set its profile:
+
+```sql
+update public.bsu_portal_profiles
+set university_id = 'VERIFIED_UNIVERSITY_ID',
+    role = 'student',
+    status = 'active'
+where id = 'AUTH_USER_UUID';
+```
+
+For a self-registration request, review the row in `bsu_portal_registration_requests`, verify the person's identity through an authorized process, then update both the profile and request. The requested ID and role are untrusted until this review:
+
+```sql
+update public.bsu_portal_profiles
+set university_id = 'VERIFIED_UNIVERSITY_ID',
+    role = 'student',
+    status = 'active'
+where id = 'AUTH_USER_UUID';
+
+update public.bsu_portal_registration_requests
+set status = 'approved',
+    reviewed_by = 'ADMIN_AUTH_UUID',
+    reviewed_at = now()
+where user_id = 'AUTH_USER_UUID';
+```
+
+Use `teacher` or `faculty_staff` only after verifying the appropriate role. A denied request should remain inactive; set its request status to `denied`. University IDs are normalized to uppercase. A profile with a pending or suspended status cannot sign in.
+
+## 6. Current boundaries
+
+- Admin invitations and self-registration are supported; every new account is pending until approved.
+- Account passwords are handled by Supabase Auth. The page does not store passwords. The SDK may persist Auth session tokens in browser storage.
+- The role selector is checked against the administrator-assigned profile role; it does not grant a role.
+- The student demo remains a separate fictional preview fetched from its dedicated public dataset. Academic modules do not read official academic or finance tables yet; the domain migrations provide database structure and access policies only.
+- Password recovery is not exposed in the prototype; administrators can use Supabase Auth's recovery controls.
+- The database structure does not itself configure ID-to-email sign-in, deploy the Edge Function, provision accounts, or synchronize student information systems.
+- Before using real student records, validate this starter schema and its RLS policies with the university's database/security administrators, then configure ID verification, data retention, rate limits, CAPTCHA, and any required official integrations.

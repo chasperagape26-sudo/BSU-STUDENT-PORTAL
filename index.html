@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123b2a">
-    <meta name="description" content="A responsive Benguet State University student portal demonstration with clearly labeled fictional student data.">
-    <title>Student Portal — Benguet State University</title>
+    <meta name="description" content="Welcome to the Benguet State University student portal demonstration.">
+    <title>Welcome — Benguet State University Student Portal</title>
     <script>
       (() => {
         const themePreferenceKey = "bsu-student-portal-theme";
@@ -27,10 +27,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=theme-system-02">
+    <link rel="stylesheet" href="styles.css?v=supabase-setup-01">
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#welcome-heading" id="skip-link">Skip to content</a>
 
     <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
@@ -55,9 +55,138 @@
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16.2 16.2 0 0 1-3.1 3.7M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6c1 0 2-.2 2.8-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
     </svg>
 
-    <div class="app-shell">
+    <main class="welcome-screen" id="welcome-screen" aria-labelledby="welcome-heading">
+      <div class="welcome-topbar">
+        <a class="welcome-brand" href="https://bsu.edu.ph/" target="_blank" rel="noreferrer" aria-label="Benguet State University official website">
+          <img src="https://bsu.edu.ph/wp-content/uploads/2024/08/cropped-cropped-bsubp.png" alt="Benguet State University logo" width="240" height="115">
+          <span><strong>BENGUET STATE UNIVERSITY</strong><small>STUDENT PORTAL</small></span>
+        </a>
+        <button class="icon-button theme-toggle welcome-theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+          <svg class="icon theme-icon-sun"><use href="#i-sun"></use></svg>
+          <svg class="icon theme-icon-moon"><use href="#i-moon"></use></svg>
+        </button>
+      </div>
+
+      <div class="welcome-layout">
+        <section class="welcome-copy">
+          <p class="welcome-eyebrow"><span></span> A UNIVERSITY OF THE HIGHLANDS</p>
+          <h1 id="welcome-heading">Benguet State<br>University<span class="welcome-period">.</span></h1>
+          <p class="welcome-tagline">Instruction <span>·</span> Research <span>·</span> Extension <span>·</span> Production <b>— Since 1916</b></p>
+          <p class="welcome-description">A thoughtful starting point for academic services, campus updates, and the student experience at BSU.</p>
+          <div class="welcome-location"><svg class="icon"><use href="#i-leaf"></use></svg><span>LA TRINIDAD, BENGUET <i>·</i> PHILIPPINES</span></div>
+        </section>
+
+        <section class="login-panel" aria-labelledby="login-heading">
+          <div class="login-panel-heading">
+            <span class="login-kicker">PORTAL ACCESS</span>
+            <h2 id="login-heading" tabindex="-1">Welcome back</h2>
+            <p id="login-heading-description">Choose your account type to continue.</p>
+          </div>
+
+          <div class="login-demo-notice" role="note">
+            <svg class="icon"><use href="#i-check"></use></svg>
+            <p><strong id="login-provider-heading">Supabase sign-in is not configured</strong><span id="login-provider-note">Add your Supabase project URL and publishable key before entering credentials. The demo preview is separate.</span></p>
+          </div>
+
+          <form class="login-form" id="portal-login-form" autocomplete="off">
+            <fieldset class="role-fieldset">
+              <legend>Account type</legend>
+              <div class="role-options" role="radiogroup" aria-label="Account type">
+                <label class="role-option">
+                  <input type="radio" name="account-type" value="student" checked>
+                  <span class="role-option-content"><svg class="icon"><use href="#i-user"></use></svg><span>Student</span></span>
+                </label>
+                <label class="role-option">
+                  <input type="radio" name="account-type" value="teacher">
+                  <span class="role-option-content"><svg class="icon"><use href="#i-book"></use></svg><span>Teacher</span></span>
+                </label>
+                <label class="role-option">
+                  <input type="radio" name="account-type" value="faculty">
+                  <span class="role-option-content"><svg class="icon"><use href="#i-grid"></use></svg><span>Faculty &amp; Staff</span></span>
+                </label>
+              </div>
+              <p class="role-support-note" id="role-support-note" aria-live="polite">The preview contains fictional student modules only.</p>
+            </fieldset>
+
+            <label class="login-label" for="login-id">ID Number</label>
+            <input class="login-input" id="login-id" name="university-id" type="text" inputmode="text" placeholder="Enter your university ID" required autocomplete="username" autocapitalize="off" spellcheck="false">
+
+            <label class="login-label password-label" for="login-password">Password</label>
+            <span class="password-input-wrap">
+              <input class="login-input" id="login-password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+              <button class="password-visibility" id="password-visibility" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon"><use href="#i-eye"></use></svg></button>
+            </span>
+            <p class="auth-message" id="auth-message" role="alert" hidden></p>
+            <div class="login-actions">
+              <button class="button button-primary login-submit" type="submit">Sign In to Portal <svg class="icon"><use href="#i-chevron"></use></svg></button>
+            </div>
+          </form>
+
+          <section class="authenticated-state" id="authenticated-state" aria-labelledby="authenticated-heading" hidden>
+            <span class="login-kicker">SUPABASE AUTHENTICATED</span>
+            <h3 id="authenticated-heading">Account verified</h3>
+            <p class="authenticated-account" id="authenticated-account"></p>
+            <p class="authenticated-data-note">Live academic records are not connected in this prototype. Fictional demo records remain separate and will not be shown as your account data.</p>
+            <button class="button button-secondary sign-out-button" id="supabase-sign-out" type="button">Sign out</button>
+          </section>
+
+          <div class="login-actions login-demo-actions">
+            <button class="button button-secondary demo-entry-button" id="open-demo-portal" type="button" disabled>Explore Student Demo <svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
+          </div>
+          <button class="request-account-button" id="request-account-button" type="button">Request an account</button>
+          <p class="demo-entry-note" id="demo-data-status" role="status" aria-live="polite">Loading the fictional preview from Supabase...</p>
+        </section>
+      </div>
+
+      <footer class="welcome-footer">
+        <span>Independent visual prototype <i>·</i> Not an official BSU authentication service</span>
+        <a href="https://bsu.edu.ph/bsu-promotes-wellness-through-forest-bathing-activity/" target="_blank" rel="noreferrer">Campus forest photo: Benguet State University <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
+      </footer>
+    </main>
+
+    <dialog class="account-request-dialog" id="account-request-dialog" aria-labelledby="account-request-heading">
+      <form class="account-request-form" id="account-request-form">
+        <div class="account-request-heading">
+          <div><span class="login-kicker">ACCOUNT ACCESS</span><h2 id="account-request-heading">Request an account</h2></div>
+          <button class="button button-secondary" id="close-account-request" type="button" aria-label="Close account request form">Close</button>
+        </div>
+        <p class="account-request-intro">Submit your details for administrator review. Your account stays inactive until your university ID and role are verified.</p>
+
+        <label class="login-label" for="request-full-name">Full name</label>
+        <input class="login-input" id="request-full-name" name="full-name" type="text" maxlength="120" required autocomplete="name">
+
+        <label class="login-label" for="request-university-id">University ID</label>
+        <input class="login-input" id="request-university-id" name="university-id" type="text" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false">
+
+        <label class="login-label" for="request-email">Email address</label>
+        <input class="login-input" id="request-email" name="email" type="email" required autocomplete="email">
+
+        <label class="login-label" for="request-role">Requested account type</label>
+        <select class="login-input" id="request-role" name="requested-role" required>
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+          <option value="faculty">Faculty &amp; Staff</option>
+        </select>
+
+        <label class="login-label" for="request-password">Create password</label>
+        <input class="login-input" id="request-password" name="new-password" type="password" required autocomplete="new-password">
+
+        <label class="login-label" for="request-password-confirm">Confirm password</label>
+        <input class="login-input" id="request-password-confirm" name="confirm-password" type="password" required autocomplete="new-password">
+
+        <p class="auth-message" id="account-request-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-request-actions">
+          <button class="button button-secondary" id="cancel-account-request" type="button">Cancel</button>
+          <button class="button button-primary" id="submit-account-request" type="submit">Submit request</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="app-shell" hidden>
       <aside class="sidebar" id="sidebar" aria-label="Main navigation">
         <div class="sidebar-brand">
           <a class="brand-lockup" href="#" aria-label="Benguet State University portal home" data-module="Dashboard">
@@ -154,7 +283,7 @@
                   <button class="popover-public-link" type="button" data-module="Notifications">View all notifications <svg class="icon"><use href="#i-chevron"></use></svg></button>
               </section>
             </div>
-            <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <button class="icon-button theme-toggle" id="theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
               <svg class="icon theme-icon-sun"><use href="#i-sun"></use></svg>
               <svg class="icon theme-icon-moon"><use href="#i-moon"></use></svg>
             </button>
@@ -169,6 +298,7 @@
                 <strong id="profile-menu-name">Alexandra Mae Santos</strong>
                 <p id="profile-menu-program">BS Information Technology · demo account</p>
                 <button type="button" data-module="Account settings">View account settings</button>
+                <button type="button" data-action="return-to-welcome">Return to welcome screen</button>
                 <a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Official BSU website <svg class="icon"><use href="#i-arrow-up-right"></use></svg></a>
               </section>
             </div>
@@ -298,7 +428,7 @@
       </div>
     </div>
 
-    <nav class="page-scroll-controls" aria-label="Page scrolling">
+    <nav class="page-scroll-controls" aria-label="Page scrolling" hidden>
       <button class="page-scroll-button" id="scroll-page-up" type="button" aria-label="Scroll to top" title="Scroll to top" disabled>
         <svg class="icon" aria-hidden="true"><use href="#i-chevron-up"></use></svg>
       </button>
@@ -308,7 +438,8 @@
     </nav>
 
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
-    <script src="demo-data.js?v=theme-system-02"></script>
-    <script src="app.js?v=theme-system-02"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js?v=setup-01"></script>
+    <script src="app.js?v=supabase-live-demo-01"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-const data = window.BSU_DEMO_DATA;
+let data = null;
 const sidebar = document.querySelector("#sidebar");
 const scrim = document.querySelector("#sidebar-scrim");
 const menuButton = document.querySelector("#menu-button");
@@ -12,12 +12,33 @@ const notificationButton = document.querySelector("#notification-button");
 const notificationPopover = document.querySelector("#notification-popover");
 const profileButton = document.querySelector("#profile-button");
 const profilePopover = document.querySelector("#profile-popover");
-const themeButton = document.querySelector("#theme-toggle");
+const themeButtons = document.querySelectorAll("[data-theme-toggle]");
 const dashboardView = document.querySelector("#dashboard-view");
 const moduleView = document.querySelector("#module-view");
 const pageTitle = document.querySelector(".portal-label");
+const welcomeScreen = document.querySelector("#welcome-screen");
+const appShell = document.querySelector(".app-shell");
+const loginForm = document.querySelector("#portal-login-form");
+const loginIdInput = document.querySelector("#login-id");
+const loginPasswordInput = document.querySelector("#login-password");
+const authMessage = document.querySelector("#auth-message");
+const passwordVisibilityButton = document.querySelector("#password-visibility");
+const authenticatedState = document.querySelector("#authenticated-state");
+const authenticatedAccount = document.querySelector("#authenticated-account");
+const loginProviderHeading = document.querySelector("#login-provider-heading");
+const loginProviderNote = document.querySelector("#login-provider-note");
+const loginHeadingDescription = document.querySelector("#login-heading-description");
+const requestAccountButton = document.querySelector("#request-account-button");
+const demoEntryButton = document.querySelector("#open-demo-portal");
+const demoDataStatus = document.querySelector("#demo-data-status");
+const accountRequestDialog = document.querySelector("#account-request-dialog");
+const accountRequestForm = document.querySelector("#account-request-form");
+const accountRequestMessage = document.querySelector("#account-request-message");
+const pageScrollControls = document.querySelector(".page-scroll-controls");
+const skipLink = document.querySelector("#skip-link");
 const themePreferenceKey = "bsu-student-portal-theme";
 const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+let supabaseClient = null;
 
 const pages = {
   Dashboard: { icon: "grid", category: "STUDENT SPACE", description: "Your studies, university services, and campus updates in one place." },
@@ -71,9 +92,11 @@ function showToast(message) {
 
 function syncThemeToggle(theme = document.documentElement.dataset.theme || "light") {
   const nextTheme = theme === "dark" ? "light" : "dark";
-  themeButton.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
-  themeButton.setAttribute("title", `Switch to ${nextTheme} mode`);
-  themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+  themeButtons.forEach((button) => {
+    button.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+    button.setAttribute("title", `Switch to ${nextTheme} mode`);
+    button.setAttribute("aria-pressed", String(theme === "dark"));
+  });
   document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101713" : "#123b2a";
 }
 
@@ -81,6 +104,394 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   syncThemeToggle(theme);
+}
+
+function updateRoleSupportNote(role = loginForm.querySelector('input[name="account-type"]:checked')?.value) {
+  const supportNote = document.querySelector("#role-support-note");
+  supportNote.textContent = role === "student"
+    ? "The preview contains fictional student modules only."
+    : "Teacher and Faculty & Staff dashboards are not included in this student preview.";
+}
+
+function getSupabaseClient() {
+  const config = window.BSU_SUPABASE_CONFIG;
+  const sdk = window.supabase;
+  if (!config || !config.url || !config.publishableKey || !sdk || typeof sdk.createClient !== "function") {
+    return null;
+  }
+
+  try {
+    const projectUrl = new URL(config.url);
+    const isLocalProject = ["localhost", "127.0.0.1"].includes(projectUrl.hostname);
+    const isSupabaseProject = projectUrl.hostname === "supabase.co" || projectUrl.hostname.endsWith(".supabase.co");
+    if ((!isLocalProject && !isSupabaseProject) || (projectUrl.protocol !== "https:" && !isLocalProject)) {
+      return null;
+    }
+
+    const key = config.publishableKey;
+    const payloadPart = key.split(".")[1];
+    if (key.startsWith("sb_secret_")) return null;
+    if (payloadPart) {
+      try {
+        const encodedPayload = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+        const paddedPayload = encodedPayload.padEnd(Math.ceil(encodedPayload.length / 4) * 4, "=");
+        const payload = JSON.parse(window.atob(paddedPayload));
+        if (payload.role === "service_role") return null;
+      } catch {
+        // Publishable keys do not need to be JWTs.
+      }
+    }
+
+    return sdk.createClient(config.url, key, {
+      auth: {
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        persistSession: true
+      }
+    });
+  } catch (error) {
+    console.error("Supabase client configuration is invalid.", error);
+    return null;
+  }
+}
+
+function setAuthMessage(message) {
+  authMessage.textContent = message;
+  authMessage.hidden = false;
+}
+
+function setAccountRequestMessage(message, isError = false) {
+  accountRequestMessage.textContent = message;
+  accountRequestMessage.classList.toggle("is-success", !isError);
+  accountRequestMessage.hidden = false;
+}
+
+function selectedRoleName() {
+  const selectedRole = loginForm.querySelector('input[name="account-type"]:checked').value;
+  return selectedRole === "faculty" ? "faculty_staff" : selectedRole;
+}
+
+async function loadAuthenticatedProfile(userId) {
+  const { data: profile, error } = await supabaseClient
+    .from("bsu_portal_profiles")
+    .select("full_name, university_id, role, status")
+    .eq("id", userId)
+    .single();
+
+  if (error || !profile) {
+    throw new Error("The account profile could not be verified.");
+  }
+  if (profile.status !== "active") {
+    throw new Error("This account is awaiting administrator approval or is inactive.");
+  }
+  return profile;
+}
+
+function showAuthenticatedProfile(profile) {
+  const name = profile.full_name || "Portal account";
+  const identifier = profile.university_id ? ` · ${profile.university_id}` : "";
+  const role = profile.role === "faculty_staff" ? "Faculty & Staff" : profile.role;
+  authenticatedAccount.textContent = `${name}${identifier} · ${role}`;
+  authenticatedState.hidden = false;
+  loginForm.hidden = true;
+  document.querySelector(".login-demo-notice").hidden = true;
+  requestAccountButton.hidden = true;
+  loginHeadingDescription.textContent = "Live student records are not connected in this prototype.";
+  authMessage.hidden = true;
+}
+
+function showLoginForm() {
+  authenticatedState.hidden = true;
+  loginForm.hidden = false;
+  document.querySelector(".login-demo-notice").hidden = false;
+  requestAccountButton.hidden = false;
+  loginHeadingDescription.textContent = "Choose your account type to continue.";
+}
+
+async function restoreSupabaseSession() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (!data.session) return;
+
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !userData.user) throw userError || new Error("No authenticated user was returned.");
+    const profile = await loadAuthenticatedProfile(userData.user.id);
+    showAuthenticatedProfile(profile);
+  } catch (error) {
+    console.error("Unable to restore the Supabase session.", error);
+    try {
+      const { error: signOutError } = await supabaseClient.auth.signOut({ scope: "local" });
+      if (signOutError) console.error("Unable to clear the invalid Supabase session.", signOutError);
+    } catch (signOutError) {
+      console.error("Unable to clear the invalid Supabase session.", signOutError);
+    }
+    setAuthMessage("Your saved session could not be verified. Please sign in again or contact the portal administrator.");
+  }
+}
+
+async function handlePortalSignIn(event) {
+  event.preventDefault();
+  authMessage.hidden = true;
+
+  if (!supabaseClient) {
+    loginPasswordInput.value = "";
+    setAuthMessage("Supabase is not configured in this copy of the portal. Do not enter your university password until the project URL, publishable key, migration, and sign-in function are set up.");
+    return;
+  }
+
+  const submitButton = loginForm.querySelector(".login-submit");
+  const originalButtonText = submitButton.textContent.trim();
+  const universityId = loginIdInput.value.trim();
+  const password = loginPasswordInput.value;
+  submitButton.disabled = true;
+  submitButton.setAttribute("aria-busy", "true");
+  submitButton.textContent = "Signing in...";
+  let sessionEstablished = false;
+
+  try {
+    const functionName = window.BSU_SUPABASE_CONFIG.signInFunction || "sign-in-with-university-id";
+    const { data, error } = await supabaseClient.functions.invoke(functionName, {
+      body: { universityId, password }
+    });
+    loginPasswordInput.value = "";
+
+    if (error || !data || !data.session) {
+      throw new Error("Sign-in was unsuccessful.");
+    }
+
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token
+    });
+    if (sessionError || !sessionData.user) {
+      throw new Error("The sign-in session could not be established.");
+    }
+    sessionEstablished = true;
+
+    const profile = await loadAuthenticatedProfile(sessionData.user.id);
+    if (profile.role !== selectedRoleName()) {
+      throw new Error("The selected account type does not match the role assigned to this account.");
+    }
+
+    showAuthenticatedProfile(profile);
+  } catch (error) {
+    console.error("Supabase sign-in failed.", error);
+    if (sessionEstablished) {
+      try {
+        const { error: signOutError } = await supabaseClient.auth.signOut({ scope: "local" });
+        if (signOutError) console.error("Unable to clear the rejected sign-in session.", signOutError);
+      } catch (signOutError) {
+        console.error("Unable to clear the rejected sign-in session.", signOutError);
+      }
+    }
+    loginPasswordInput.value = "";
+    setAuthMessage(error.message === "The selected account type does not match the role assigned to this account."
+      ? error.message
+      : "Sign-in could not be verified. Check your ID and password, confirm the account is active, or contact the portal administrator.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+    submitButton.innerHTML = `${escapeHTML(originalButtonText)} ${icon("chevron")}`;
+  }
+}
+
+async function handleAccountRequest(event) {
+  event.preventDefault();
+  accountRequestMessage.hidden = true;
+
+  if (!supabaseClient) {
+    accountRequestForm.querySelector("#request-password").value = "";
+    accountRequestForm.querySelector("#request-password-confirm").value = "";
+    setAccountRequestMessage("Supabase is not configured. Complete the project setup before submitting account details.", true);
+    return;
+  }
+
+  const formData = new FormData(accountRequestForm);
+  const fullName = String(formData.get("full-name") || "").trim();
+  const universityId = String(formData.get("university-id") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const password = String(formData.get("new-password") || "");
+  const passwordConfirmation = String(formData.get("confirm-password") || "");
+  const requestedRole = String(formData.get("requested-role") || "student");
+  const role = requestedRole === "faculty" ? "faculty_staff" : requestedRole;
+
+  if (password !== passwordConfirmation) {
+    setAccountRequestMessage("The passwords do not match.", true);
+    accountRequestForm.querySelector("#request-password-confirm").focus();
+    return;
+  }
+
+  const submitButton = document.querySelector("#submit-account-request");
+  submitButton.disabled = true;
+  submitButton.setAttribute("aria-busy", "true");
+  submitButton.textContent = "Submitting...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          portal_source: "bsu-student-portal",
+          full_name: fullName,
+          requested_university_id: universityId,
+          requested_role: role
+        }
+      }
+    });
+    if (error) throw error;
+
+    if (data.session) {
+      const { error: signOutError } = await supabaseClient.auth.signOut({ scope: "local" });
+      if (signOutError) console.error("Unable to clear the new pending account session.", signOutError);
+    }
+
+    accountRequestForm.reset();
+    setAccountRequestMessage("If registration can proceed, follow the Supabase email confirmation instructions. No access is granted until an administrator verifies your university ID and activates the requested role.");
+  } catch (error) {
+    console.error("Supabase account request failed.", error);
+    setAccountRequestMessage("The request could not be submitted. Check the form and Supabase setup, then try again.", true);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+    submitButton.textContent = "Submit request";
+  }
+}
+
+async function handleSupabaseSignOut() {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    console.error("Supabase sign-out failed.", error);
+    showToast("Sign-out could not be completed. Please try again.");
+    return;
+  }
+  loginForm.reset();
+  loginPasswordInput.type = "password";
+  passwordVisibilityButton.setAttribute("aria-label", "Show password");
+  passwordVisibilityButton.setAttribute("title", "Show password");
+  passwordVisibilityButton.setAttribute("aria-pressed", "false");
+  passwordVisibilityButton.querySelector("use").setAttribute("href", "#i-eye");
+  authMessage.hidden = true;
+  showLoginForm();
+  updateRoleSupportNote();
+}
+
+function initializeSupabaseAuth() {
+  supabaseClient = getSupabaseClient();
+  if (supabaseClient) {
+    loginProviderHeading.textContent = "Supabase client settings found";
+    loginProviderNote.textContent = "The fictional preview is loaded separately from Supabase. It does not expose official student records.";
+    void restoreSupabaseSession();
+  } else {
+    loginProviderHeading.textContent = "Supabase is not configured";
+    loginProviderNote.textContent = "Add the project URL and publishable key to load the demo preview. Do not enter credentials until sign-in is configured.";
+  }
+}
+
+function validateDemoDataset(payload) {
+  const requiredArrays = [
+    "courses", "requirements", "semesters", "announcements", "activities",
+    "services", "documentRequests", "notifications"
+  ];
+  const missingArrays = requiredArrays.filter((key) => !Array.isArray(payload?.[key]));
+  if (!payload || typeof payload !== "object"
+    || !payload.student || !payload.dashboard || !payload.assessment
+    || !payload.settings || !Array.isArray(payload.settings.preferences)
+    || missingArrays.length > 0) {
+    throw new Error(`The demo dataset is missing required fields: ${missingArrays.join(", ") || "student, dashboard, assessment, or settings"}.`);
+  }
+  return payload;
+}
+
+async function loadDemoDataset() {
+  if (!supabaseClient) {
+    throw new Error("Supabase client configuration is missing.");
+  }
+
+  const { data: dataset, error } = await supabaseClient
+    .from("bsu_portal_demo_datasets")
+    .select("payload")
+    .eq("dataset_key", "student-portal")
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!dataset) throw new Error("The public student demo dataset has not been seeded.");
+  return validateDemoDataset(dataset.payload);
+}
+
+async function initializePortal() {
+  syncThemeToggle();
+  updateRoleSupportNote();
+  initializeSupabaseAuth();
+  demoDataStatus.textContent = "Loading the fictional preview from Supabase...";
+  demoEntryButton.disabled = true;
+
+  try {
+    data = await loadDemoDataset();
+    syncHeaderStudent();
+    const initialModule = window.location.hash
+      ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard"
+      : "Dashboard";
+    renderModule(initialModule, false);
+    demoEntryButton.disabled = false;
+    demoDataStatus.textContent = "The fictional preview is live from Supabase. Its demo-only actions do not change university records.";
+  } catch (error) {
+    console.error("Unable to load the Supabase demo dataset.", error);
+    data = null;
+    demoEntryButton.disabled = true;
+    demoDataStatus.textContent = supabaseClient
+      ? "The demo preview is unavailable. Apply its migration, seed the demo dataset, then reload."
+      : "The demo preview is unavailable until Supabase is configured.";
+    showToast("Demo data could not be loaded from Supabase.");
+  }
+}
+
+function openDemoPortal() {
+  if (!data) {
+    showToast("The demo preview is unavailable until its Supabase dataset is loaded.");
+    return;
+  }
+
+  loginIdInput.value = "";
+  loginPasswordInput.value = "";
+  authMessage.hidden = true;
+  appShell.hidden = false;
+  welcomeScreen.hidden = true;
+  pageScrollControls.hidden = false;
+  skipLink.href = "#main-content";
+  window.history.replaceState({ moduleName: "Dashboard" }, "", `${window.location.pathname}${window.location.search}`);
+  renderModule("Dashboard", false);
+  window.scrollTo({ top: 0, behavior: "auto" });
+  window.requestAnimationFrame(() => {
+    const focusTarget = window.matchMedia("(max-width: 680px)").matches
+      ? menuButton
+      : document.querySelector('.nav-link[data-module="Dashboard"]');
+    focusTarget.focus();
+  });
+}
+
+function returnToWelcome() {
+  closePopovers();
+  appShell.hidden = true;
+  welcomeScreen.hidden = false;
+  pageScrollControls.hidden = true;
+  skipLink.href = "#welcome-heading";
+  window.history.replaceState({ moduleName: "Dashboard" }, "", `${window.location.pathname}${window.location.search}`);
+  loginForm.reset();
+  authMessage.hidden = true;
+  loginPasswordInput.type = "password";
+  passwordVisibilityButton.setAttribute("aria-label", "Show password");
+  passwordVisibilityButton.setAttribute("title", "Show password");
+  passwordVisibilityButton.setAttribute("aria-pressed", "false");
+  passwordVisibilityButton.querySelector("use").setAttribute("href", "#i-eye");
+  updateRoleSupportNote();
+  window.scrollTo({ top: 0, behavior: "auto" });
+  document.querySelector("#login-heading").focus();
 }
 
 function updatePageScrollControls() {
@@ -398,6 +809,11 @@ function syncHeaderStudent() {
 }
 
 function renderModule(moduleName, updateHistory = true) {
+  if (!data) {
+    showToast("The Supabase demo dataset is not loaded.");
+    return;
+  }
+
   if (moduleName === "Dashboard") {
     dashboardView.innerHTML = renderDashboard();
     dashboardView.hidden = false;
@@ -666,6 +1082,8 @@ function handleClick(event) {
       document.querySelector("#student-id-dialog")?.close();
     } else if (action.dataset.action === "download-demo-id") {
       downloadDemoStudentId();
+    } else if (action.dataset.action === "return-to-welcome") {
+      returnToWelcome();
     }
     return;
   }
@@ -674,14 +1092,10 @@ function handleClick(event) {
   if (serviceAction) showToast(`${serviceAction.dataset.serviceAction}: demonstration action only. Confirm the service workflow with Benguet State University.`);
 }
 
-syncHeaderStudent();
-syncThemeToggle();
-renderModule(window.location.hash ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard" : "Dashboard", false);
-
 menuButton.addEventListener("click", () => setSidebarOpen(!sidebar.classList.contains("is-open")));
 closeButton.addEventListener("click", () => setSidebarOpen(false));
 scrim.addEventListener("click", () => setSidebarOpen(false));
-themeButton.addEventListener("click", () => {
+themeButtons.forEach((button) => button.addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.themePreference = "saved";
   applyTheme(theme);
@@ -691,12 +1105,42 @@ themeButton.addEventListener("click", () => {
     console.error("Unable to save the portal theme preference.", error);
     showToast("Theme changed, but this browser could not save your preference.");
   }
-});
+}));
 systemThemeQuery.addEventListener("change", (event) => {
   if (document.documentElement.dataset.themePreference === "system") {
     applyTheme(event.matches ? "dark" : "light");
   }
 });
+
+loginForm.addEventListener("submit", handlePortalSignIn);
+document.querySelector("#open-demo-portal").addEventListener("click", openDemoPortal);
+document.querySelector("#supabase-sign-out").addEventListener("click", handleSupabaseSignOut);
+document.querySelector("#request-account-button").addEventListener("click", () => {
+  accountRequestMessage.hidden = true;
+  accountRequestDialog.showModal();
+  document.querySelector("#request-full-name").focus();
+});
+document.querySelector("#close-account-request").addEventListener("click", () => accountRequestDialog.close());
+document.querySelector("#cancel-account-request").addEventListener("click", () => accountRequestDialog.close());
+accountRequestDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    accountRequestDialog.close();
+  }
+});
+accountRequestForm.addEventListener("submit", handleAccountRequest);
+loginForm.querySelectorAll('input[name="account-type"]').forEach((input) => {
+  input.addEventListener("change", () => updateRoleSupportNote(input.value));
+});
+passwordVisibilityButton.addEventListener("click", () => {
+  const isVisible = loginPasswordInput.type === "text";
+  loginPasswordInput.type = isVisible ? "password" : "text";
+  passwordVisibilityButton.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+  passwordVisibilityButton.setAttribute("title", isVisible ? "Show password" : "Hide password");
+  passwordVisibilityButton.setAttribute("aria-pressed", String(!isVisible));
+  passwordVisibilityButton.querySelector("use").setAttribute("href", isVisible ? "#i-eye" : "#i-eye-off");
+});
+void initializePortal();
 
 searchBox.addEventListener("click", () => {
   if (window.matchMedia("(max-width: 680px)").matches) {

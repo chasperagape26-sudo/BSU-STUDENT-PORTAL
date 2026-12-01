@@ -1084,6 +1084,241 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 [data-theme="dark"] .preference-row strong {
   color: var(--text-primary);
 }
+
+.app-shell[hidden],
+.welcome-screen[hidden],
+.page-scroll-controls[hidden] { display: none; }
+.welcome-screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 21px clamp(20px, 5vw, 76px) 18px;
+  background-color: #123b2a;
+  background-image:
+    linear-gradient(90deg, rgb(8 29 18 / 88%) 0%, rgb(10 38 24 / 76%) 42%, rgb(10 36 23 / 62%) 100%),
+    linear-gradient(0deg, rgb(9 29 19 / 60%), transparent 58%),
+    url("https://bsu.edu.ph/wp-content/uploads/2025/09/DSC06985-1024x580.jpg");
+  background-position: center, center, center 42%;
+  background-size: cover, cover, auto 130%;
+  color: #fff;
+}
+.welcome-topbar,
+.welcome-layout,
+.welcome-footer { position: relative; z-index: 1; }
+.welcome-topbar { display: flex; align-items: center; justify-content: space-between; width: min(100%, 1320px); margin: 0 auto; }
+.welcome-brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; color: #fff; }
+.welcome-brand img { display: block; width: 84px; height: 42px; object-fit: contain; }
+.welcome-brand > span { display: flex; flex-direction: column; gap: 3px; }
+.welcome-brand strong { font-family: Manrope, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.welcome-brand small { color: #e2d29a; font-size: 8px; font-weight: 700; letter-spacing: 1.8px; }
+.welcome-theme-toggle { width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 28%); color: #fff; }
+.welcome-theme-toggle:hover { background: rgb(255 255 255 / 12%); color: #f0d98f; }
+.welcome-layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(360px, 430px); align-items: center; gap: clamp(42px, 8vw, 120px); width: min(100%, 1160px); padding: 38px 0; margin: 0 auto; }
+.welcome-copy { max-width: 660px; animation: welcome-rise .65s both; }
+.welcome-eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 17px; color: #e3d39e; font-size: 9px; font-weight: 700; letter-spacing: 1.8px; }
+.welcome-eyebrow > span { width: 25px; height: 1px; background: var(--gold); }
+.welcome-copy h1 { margin: 0; color: #fff; font-family: Manrope, sans-serif; font-size: clamp(42px, 5.3vw, 72px); font-weight: 700; letter-spacing: -3.2px; line-height: 1.08; }
+.welcome-period { color: #e0bd62; }
+.welcome-tagline { max-width: 590px; margin: 19px 0 0; color: #f0f3ed; font-size: clamp(13px, 1.5vw, 17px); line-height: 1.65; }
+.welcome-tagline > span { padding: 0 3px; color: #e3c56f; }
+.welcome-tagline b { color: #e3c56f; font-weight: 600; white-space: nowrap; }
+.welcome-description { max-width: 440px; margin: 17px 0 0; color: rgb(245 248 244 / 76%); font-size: 13px; line-height: 1.75; }
+.welcome-location { display: flex; align-items: center; gap: 9px; margin-top: 40px; color: rgb(255 255 255 / 74%); font-size: 8px; font-weight: 700; letter-spacing: 1.25px; }
+.welcome-location .icon { width: 16px; height: 16px; color: #e3c56f; }
+.welcome-location i { padding: 0 4px; color: #e3c56f; font-style: normal; }
+.login-panel { width: 100%; padding: 27px 29px 21px; border: 1px solid rgb(255 255 255 / 58%); border-radius: 12px; background: rgb(255 255 255 / 97%); box-shadow: 0 24px 80px rgb(3 18 10 / 28%); color: #202a24; animation: welcome-rise .7s .08s both; }
+.login-panel-heading { margin-bottom: 16px; }
+.login-kicker { color: #9a792e; font-size: 8px; font-weight: 700; letter-spacing: 1.5px; }
+.login-panel-heading h2 { margin: 5px 0 3px; color: #123b2a; font-family: Manrope, sans-serif; font-size: 25px; font-weight: 700; letter-spacing: -.8px; }
+.login-panel-heading > p { margin: 0; color: #758078; font-size: 11px; }
+.login-demo-notice { display: flex; align-items: flex-start; gap: 9px; padding: 10px; margin: 0 0 17px; border: 1px solid #e8dfc7; border-radius: 6px; background: #faf7ee; color: #68572f; }
+.login-demo-notice[hidden] { display: none; }
+.login-demo-notice > .icon { width: 15px; height: 15px; margin-top: 1px; color: #8d7027; }
+.login-demo-notice p { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 9px; line-height: 1.45; }
+.login-demo-notice strong { color: #59491f; font-size: 9px; }
+.login-demo-notice p span { color: #766b4f; }
+.login-form { display: grid; }
+.login-form[hidden],
+.authenticated-state[hidden] { display: none; }
+.role-fieldset { min-width: 0; padding: 0; margin: 0 0 14px; border: 0; }
+.role-fieldset legend { padding: 0; margin-bottom: 7px; color: #4b584e; font-size: 9px; font-weight: 700; }
+.role-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.role-option { position: relative; min-width: 0; cursor: pointer; }
+.role-option input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.role-option-content { display: flex; align-items: center; justify-content: center; flex-direction: column; min-height: 61px; gap: 5px; padding: 6px 3px; border: 1px solid #e3e9e3; border-radius: 6px; background: #fff; color: #66736a; font-size: 9px; font-weight: 600; text-align: center; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.role-option-content .icon { width: 17px; height: 17px; color: #74877a; }
+.role-option input:checked + .role-option-content { border-color: #c9a64c; background: #faf6e9; color: #20452d; box-shadow: inset 0 0 0 1px rgb(212 168 67 / 24%); }
+.role-option input:checked + .role-option-content .icon { color: #947222; }
+.role-option input:focus-visible + .role-option-content { outline: 3px solid #d4a843; outline-offset: 3px; }
+.role-support-note { min-height: 13px; margin: 6px 0 0; color: #89938b; font-size: 8px; line-height: 1.45; }
+.login-label { display: block; margin: 0 0 5px; color: #4b584e; font-size: 9px; font-weight: 700; }
+.password-label { margin-top: 12px; }
+.login-input { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #dfe6df; border-radius: 6px; background: #fff; color: #29372d; font-size: 11px; transition: border-color .16s ease, box-shadow .16s ease; }
+.login-input::placeholder { color: #a0aaa2; }
+.login-input:focus { border-color: #548260; outline: 0; box-shadow: 0 0 0 3px rgb(35 122 69 / 12%); }
+.password-input-wrap { position: relative; display: block; }
+.password-input-wrap .login-input { padding-right: 49px; }
+.password-visibility { position: absolute; top: 1px; right: 1px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #718077; cursor: pointer; }
+.password-visibility:hover { color: #14532d; }
+.password-visibility .icon { width: 17px; height: 17px; }
+.auth-message { padding: 9px 10px; margin: 11px 0 0; border: 1px solid #e7c9c4; border-radius: 5px; background: #fff5f3; color: #773c34; font-size: 9px; line-height: 1.5; }
+.auth-message[hidden] { display: none; }
+.auth-message.is-success { border-color: #b6d0bb; background: #f0f7f1; color: #285d35; }
+.login-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+.login-actions .button { width: 100%; min-width: 0; min-height: 46px; justify-content: center; gap: 5px; padding: 0 6px; border-radius: 6px; font-size: 8.5px; }
+.login-actions .button:disabled,
+.account-request-actions .button:disabled { opacity: .7; cursor: wait; }
+.login-demo-actions .button:disabled { cursor: not-allowed; }
+.login-submit { border-color: #14532d; background: #14532d; color: #fff; }
+.login-submit:hover { background: #1c683a; }
+.login-submit .icon,
+.demo-entry-button .icon { width: 15px; height: 15px; }
+.demo-entry-button { border-color: #dfe7df; background: #f3f7f3; color: #1c5a31; }
+.demo-entry-button:hover { background: #e8f0e9; }
+.login-demo-actions { margin-top: 8px; }
+.request-account-button { display: block; padding: 0; margin: 11px auto 0; border: 0; background: transparent; color: #1c5a31; font-size: 9px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.request-account-button[hidden] { display: none; }
+.request-account-button:hover { color: #9a792e; }
+.demo-entry-note { margin: 8px 0 0; color: #818c83; font-size: 8px; line-height: 1.5; text-align: center; }
+.authenticated-state { padding: 14px; border: 1px solid #dfe8df; border-radius: 7px; background: #f6f9f6; }
+.authenticated-state h3 { margin: 5px 0 7px; color: #123b2a; font-family: Manrope, sans-serif; font-size: 17px; }
+.authenticated-state p { margin: 0; color: #526056; font-size: 10px; line-height: 1.55; }
+.authenticated-state .authenticated-account { margin-bottom: 8px; color: #234731; font-weight: 700; }
+.authenticated-state .authenticated-data-note { padding-top: 8px; border-top: 1px solid #dfe8df; }
+.sign-out-button { width: 100%; min-height: 42px; margin-top: 12px; }
+.account-request-dialog { width: min(460px, calc(100vw - 28px)); max-width: none; max-height: min(88vh, 760px); padding: 24px; margin: auto; overflow-y: auto; border: 1px solid #dfe6df; border-radius: 10px; background: #fff; color: #202a24; box-shadow: 0 24px 80px rgb(3 18 10 / 28%); }
+.account-request-dialog::backdrop { background: rgb(5 18 10 / 68%); backdrop-filter: blur(2px); }
+.account-request-form { display: grid; }
+.account-request-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.account-request-heading h2 { margin: 5px 0 0; color: #123b2a; font-family: Manrope, sans-serif; font-size: 22px; }
+.account-request-heading .button { min-height: 36px; padding: 0 10px; }
+.account-request-intro { margin: 0 0 15px; color: #657269; font-size: 10px; line-height: 1.6; }
+.account-request-form .login-label { margin-top: 4px; }
+.account-request-form .login-input { margin-bottom: 9px; }
+.account-request-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.account-request-actions .button { min-height: 44px; justify-content: center; }
+.account-request-dialog[open] { animation: welcome-rise .2s ease-out both; }
+.welcome-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1320px); margin: 0 auto; color: rgb(255 255 255 / 70%); font-size: 8px; line-height: 1.5; }
+.welcome-footer i { padding: 0 3px; color: #e3c56f; font-style: normal; }
+.welcome-footer a { display: inline-flex; align-items: center; gap: 3px; color: rgb(255 255 255 / 86%); }
+.welcome-footer a:hover { color: #f1d67e; }
+.welcome-footer .icon { width: 12px; height: 12px; }
+@keyframes welcome-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+[data-theme="dark"] .welcome-screen {
+  background-image:
+    linear-gradient(90deg, rgb(4 17 10 / 91%) 0%, rgb(5 23 14 / 85%) 46%, rgb(5 22 14 / 76%) 100%),
+    linear-gradient(0deg, rgb(4 16 10 / 72%), transparent 58%),
+    url("https://bsu.edu.ph/wp-content/uploads/2025/09/DSC06985-1024x580.jpg");
+}
+[data-theme="dark"] .login-panel { border-color: #35473a; background: rgb(25 35 29 / 97%); color: var(--text-primary); }
+[data-theme="dark"] .login-kicker { color: #e2c36e; }
+[data-theme="dark"] .login-panel-heading h2 { color: #e7eee8; }
+[data-theme="dark"] .login-panel-heading > p,
+[data-theme="dark"] .role-support-note,
+[data-theme="dark"] .demo-entry-note { color: #b6c1b8; }
+[data-theme="dark"] .role-fieldset legend,
+[data-theme="dark"] .login-label { color: #d6e0d8; }
+[data-theme="dark"] .role-option-content { border-color: #3a4b3e; background: #202b24; color: #c2cec4; }
+[data-theme="dark"] .role-option-content .icon { color: #a8b7aa; }
+[data-theme="dark"] .role-option input:checked + .role-option-content { border-color: #d4a843; background: #39321f; color: #f1d88e; }
+[data-theme="dark"] .role-option input:checked + .role-option-content .icon { color: #e2c36e; }
+[data-theme="dark"] .login-input { border-color: #3a4b3e; background: #141d17; color: #e7eee8; }
+[data-theme="dark"] .login-input::placeholder { color: #929e95; }
+[data-theme="dark"] .login-input:focus { border-color: #77aa82; box-shadow: 0 0 0 3px rgb(119 196 139 / 15%); }
+[data-theme="dark"] .password-visibility { color: #bec9c0; }
+[data-theme="dark"] .password-visibility:hover { color: #f0d98f; }
+[data-theme="dark"] .login-demo-notice { border-color: #574a2e; background: #2b281e; }
+[data-theme="dark"] .login-demo-notice strong { color: #f1dc9c; }
+[data-theme="dark"] .login-demo-notice p span { color: #d3c9a8; }
+[data-theme="dark"] .auth-message.is-success { border-color: #456b4b; background: #1d3022; color: #c8e3cc; }
+[data-theme="dark"] .demo-entry-button { border-color: #3d5743; background: #263a2b; color: #c5e1ca; }
+[data-theme="dark"] .demo-entry-button:hover { background: #304b37; }
+[data-theme="dark"] .request-account-button { color: #d7bc6d; }
+[data-theme="dark"] .request-account-button:hover { color: #f1d88e; }
+[data-theme="dark"] .authenticated-state { border-color: #35473a; background: #202b24; }
+[data-theme="dark"] .authenticated-state h3 { color: #e7eee8; }
+[data-theme="dark"] .authenticated-state p { color: #bdc9c0; }
+[data-theme="dark"] .authenticated-state .authenticated-account { color: #d8e6da; }
+[data-theme="dark"] .authenticated-state .authenticated-data-note { border-color: #35473a; }
+[data-theme="dark"] .account-request-dialog { border-color: #35473a; background: #19231d; color: #e7eee8; }
+[data-theme="dark"] .account-request-heading h2 { color: #e7eee8; }
+[data-theme="dark"] .account-request-intro { color: #bdc9c0; }
+[data-theme="dark"] .account-request-form select.login-input { color-scheme: dark; }
+
+@media (max-width: 800px) {
+  .welcome-screen { padding: 15px clamp(16px, 5vw, 36px) 13px; }
+  .welcome-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 24px; padding: 25px 0; }
+  .welcome-copy { width: min(100%, 520px); text-align: center; }
+  .welcome-eyebrow,
+  .welcome-location { justify-content: center; }
+  .welcome-copy h1 { font-size: clamp(39px, 8vw, 58px); letter-spacing: -2px; }
+  .welcome-tagline { margin-right: auto; margin-left: auto; }
+  .welcome-description { margin-right: auto; margin-left: auto; }
+  .welcome-location { margin-top: 18px; }
+  .login-panel { width: min(100%, 430px); }
+}
+@media (max-width: 520px) {
+  .welcome-screen { padding: 10px 14px 12px; }
+  .welcome-brand { gap: 8px; }
+  .welcome-brand img { width: 63px; height: 34px; }
+  .welcome-brand strong { font-size: 8px; letter-spacing: .65px; }
+  .welcome-brand small { font-size: 7px; letter-spacing: 1.3px; }
+  .welcome-theme-toggle { width: 44px; height: 44px; }
+  .welcome-layout { gap: 17px; padding: 18px 0; }
+  .welcome-eyebrow { margin-bottom: 10px; font-size: 7px; letter-spacing: 1.3px; }
+  .welcome-copy h1 { font-size: clamp(34px, 10vw, 47px); letter-spacing: -1.7px; }
+  .welcome-tagline { max-width: 390px; margin-top: 10px; font-size: 11px; line-height: 1.6; }
+  .welcome-description { margin-top: 9px; font-size: 10px; line-height: 1.55; }
+  .welcome-location { margin-top: 11px; font-size: 7px; }
+  .welcome-description { display: none; }
+  .welcome-layout { gap: 12px; padding: 13px 0; }
+  .login-panel { padding: 15px 17px 10px; border-radius: 10px; }
+  .login-panel-heading { margin-bottom: 9px; }
+  .login-panel-heading h2 { font-size: 22px; }
+  .login-demo-notice { padding: 8px; margin-bottom: 10px; }
+  .role-fieldset { margin-bottom: 9px; }
+  .role-fieldset legend { margin-bottom: 5px; }
+  .role-support-note { min-height: 11px; margin-top: 4px; }
+  .password-label { margin-top: 9px; }
+  .role-option-content { min-height: 54px; font-size: 8px; }
+  .login-input,
+  .login-actions .button { min-height: 44px; }
+  .login-actions { margin-top: 10px; }
+  .demo-entry-note { margin-top: 5px; }
+  .password-visibility { height: 44px; }
+  .welcome-footer { gap: 3px; }
+  .welcome-footer { align-items: flex-start; flex-direction: column; gap: 4px; font-size: 7px; }
+}
+@media (max-width: 360px) {
+  .welcome-screen { padding-right: 11px; padding-left: 11px; }
+  .welcome-brand img { width: 53px; }
+  .welcome-brand strong { font-size: 7px; }
+  .welcome-layout { gap: 13px; padding: 14px 0; }
+  .welcome-copy h1 { font-size: 34px; }
+  .welcome-location { margin-top: 8px; }
+  .login-panel { padding-right: 13px; padding-left: 13px; }
+  .role-options { gap: 5px; }
+  .role-option-content { padding-right: 1px; padding-left: 1px; font-size: 7.5px; }
+  .login-actions { gap: 5px; }
+  .login-actions .button { gap: 3px; padding: 0 3px; font-size: 7.5px; }
+}
+@media (max-height: 740px) and (min-width: 801px) {
+  .welcome-screen { padding-top: 12px; padding-bottom: 11px; }
+  .welcome-layout { padding-top: 18px; padding-bottom: 18px; }
+  .welcome-location { margin-top: 22px; }
+  .login-panel { padding-top: 20px; padding-bottom: 15px; }
+  .login-panel-heading { margin-bottom: 11px; }
+  .login-demo-notice { padding: 8px; margin-bottom: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-copy,
+  .login-panel { animation: none; }
+}
 [data-theme="dark"] .institution-label,
 [data-theme="dark"] .brand-subtitle,
 [data-theme="dark"] .nav-caption,
