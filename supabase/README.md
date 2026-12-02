@@ -40,12 +40,30 @@ The additional migrations create these namespaced tables:
 - `20261202020000_financial_records.sql`: term assessments, itemized fees, and payment transactions.
 - `20261202030000_campus_services_and_notifications.sql`: announcements, calendar events, service directory, document types/requests, notifications, notification preferences, and activity history.
 - `20261202040000_public_demo_dataset.sql`: a read-only public dataset table containing only the fictional student preview.
+- `20261202060000_role_dashboards.sql`: staff permission grants, teacher attendance and raw assessment tables, class announcements, and role-aware RLS/audit policies.
 
 Each domain migration enables RLS, limits student reads to their own records, and reserves official academic/financial writes for administrators or trusted server-side code. Student self-service writes are limited to contact details, account preferences, notification read state, and document requests. Payment records must only be written by a trusted server or administrator; never trust a browser-submitted payment status.
 
 No example college, course, grade, student, balance, or transaction is inserted. Populate authoritative records only after the university confirms the data source and an administrator verifies the accounts. The earlier profile migration is already recorded on the linked project; `supabase db push` will apply only the newer pending files.
 
 The role selected during registration is only a request. It cannot grant permissions. New accounts remain pending and cannot use university-ID sign-in until an administrator verifies the ID and activates the profile.
+
+### Teacher and Faculty & Staff dashboards
+
+Apply the role-dashboard migration before signing in with a teacher or faculty/staff account. Teachers receive access only to sections whose `instructor_user_id` is their authenticated profile. The migration adds attendance and raw assessment tables because the existing schema had neither; raw assessment scores are not converted into course totals or final grades. The university's official grading rules must be confirmed before any grade calculation is introduced.
+
+Faculty/staff dashboard modules are hidden until an active account receives explicit permissions in `bsu_portal_staff_permissions`. Use a `NULL` `college_id` for institution-wide access, or the college UUID for a scoped grant. A trusted administrator can assign a grant in the SQL Editor:
+
+```sql
+insert into public.bsu_portal_staff_permissions
+  (user_id, permission_code, college_id, assigned_by)
+values
+  ('STAFF_AUTH_USER_UUID', 'students.read', NULL, 'ADMIN_AUTH_USER_UUID');
+```
+
+Replace `NULL` with a verified college UUID for a scoped grant. Supported permission codes are `students.read`, `enrollment.review`, `academic_records.read`, `documents.process`, `faculty_directory.read`, `announcements.manage`, `calendar.manage`, `finance.read`, and `reports.read`. Assign only the permissions required for the employee's duties. The faculty directory currently requires an institution-wide grant because teaching sections do not carry a college relationship in the existing schema. Permission grants and authorized role-dashboard changes are recorded in the admin audit table.
+
+The migration does not create teachers, staff, course assignments, students, enrollment applications, attendance, assessments, scores, or permission grants. Populate these only from verified university records. If no records are visible, confirm the active profile, teacher assignments or staff grant scope, and RLS before treating the module as operational. Enrollment approval/rejection is supported; returning an application for correction is unavailable because the current enrollment schema has no correction workflow or submitted application fields. Payment views are read-only.
 
 ## 3. Seed and load the fictional portal preview
 
@@ -142,5 +160,7 @@ Use `teacher` or `faculty_staff` only after verifying the appropriate role. A de
 - Password recovery is handled by Supabase Auth: users request a recovery email, choose a password from the verified recovery session, then return to university-ID sign-in.
 - The role selector is checked against the administrator-assigned profile role; it does not grant a role.
 - The student demo remains a separate fictional preview fetched from its dedicated public dataset. Academic modules do not read official academic or finance tables yet; the domain migrations provide database structure and access policies only.
+- Teacher and staff dashboards read/write authoritative role data only after `20261202060000_role_dashboards.sql` is applied and trusted assignments or permission grants exist. The migration has not been applied by this code change.
+- Attendance and assessment scores have tables and RLS, but no real course data or test teacher account has been provisioned. Grades are stored as raw assessment scores only; no official calculation is configured.
 - The database structure does not itself configure ID-to-email sign-in, deploy the Edge Function, provision accounts, or synchronize student information systems.
 - Before using real student records, validate this starter schema and its RLS policies with the university's database/security administrators, then configure ID verification, data retention, rate limits, CAPTCHA, and any required official integrations.

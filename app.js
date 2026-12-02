@@ -74,6 +74,10 @@ const pages = {
   "Account settings": { icon: "settings", category: "ACCOUNT", description: "Demonstration profile preferences and account security options." }
 };
 
+let activePages = pages;
+let activePortalRole = "student";
+let roleRenderSequence = 0;
+let currentModule = "Dashboard";
 let toastTimer;
 let announcementCategory = "All";
 let selectedScheduleDay = "Monday";
@@ -129,7 +133,7 @@ function updateRoleSupportNote(role = loginForm.querySelector('input[name="accou
   const supportNote = document.querySelector("#role-support-note");
   supportNote.textContent = role === "student"
     ? "The preview contains fictional student modules only."
-    : "Teacher and Faculty & Staff dashboards are not included in this student preview.";
+    : "Teacher and Faculty & Staff access requires an active verified Supabase profile and authorized permissions.";
 }
 
 function getSupabaseClient() {
@@ -205,7 +209,7 @@ function selectedRoleName() {
 async function loadAuthenticatedProfile(userId) {
   const { data: profile, error } = await supabaseClient
     .from("bsu_portal_profiles")
-    .select("full_name, university_id, role, status")
+    .select("id, full_name, university_id, role, status")
     .eq("id", userId)
     .single();
 
@@ -218,20 +222,45 @@ async function loadAuthenticatedProfile(userId) {
   return profile;
 }
 
-function showAuthenticatedProfile(profile) {
+async function showAuthenticatedProfile(profile) {
   if (passwordFlowActive) {
     showPasswordSetupForm();
+    return;
+  }
+
+  authenticatedDemoDatasetKey = demoDatasetByUniversityId[profile.university_id] || null;
+  if (["teacher", "faculty_staff", "admin"].includes(profile.role)) {
+    try {
+      await openRoleDashboard(profile);
+    } catch (error) {
+      console.error("Unable to open the authorized role dashboard.", error);
+      window.BSUPortalRoleDashboards?.clear();
+      roleRenderSequence += 1;
+      activePortalRole = "student";
+      activePages = pages;
+      currentModule = "Dashboard";
+      authenticatedAccount.textContent = `${profile.full_name || "Portal account"} · ${profile.role}`;
+      document.querySelector(".authenticated-data-note").textContent = `The role dashboard could not load. ${error.message}`;
+      authenticatedState.hidden = false;
+      appShell.hidden = true;
+      welcomeScreen.hidden = false;
+      pageScrollControls.hidden = true;
+      loginForm.hidden = true;
+      document.querySelector(".login-demo-notice").hidden = true;
+      requestAccountButton.hidden = true;
+      loginDemoActions.hidden = true;
+      return;
+    }
     return;
   }
 
   const name = profile.full_name || "Portal account";
   const identifier = profile.university_id ? ` · ${profile.university_id}` : "";
   const role = profile.role === "faculty_staff" ? "Faculty & Staff" : profile.role;
-  authenticatedDemoDatasetKey = demoDatasetByUniversityId[profile.university_id] || null;
   authenticatedAccount.textContent = `${name}${identifier} · ${role}`;
   document.querySelector(".authenticated-data-note").textContent = authenticatedDemoDatasetKey
     ? "This account opens its own fictional demo student record. It is not connected to official BSU systems."
-    : "Live academic records are not connected in this prototype. Contact the portal administrator about account access.";
+    : "This authenticated student account has no linked live academic record in the current database.";
   passwordSetupState.hidden = true;
   authenticatedState.hidden = false;
   loginForm.hidden = true;
@@ -243,8 +272,9 @@ function showAuthenticatedProfile(profile) {
     : "Explore Student Demo";
   loginHeadingDescription.textContent = authenticatedDemoDatasetKey
     ? "Your demo student profile is ready."
-    : "Live student records are not connected in this prototype.";
+    : "Your account is verified, but a student record has not been linked.";
   authMessage.hidden = true;
+  if (authenticatedDemoDatasetKey) await openDemoPortal();
 }
 
 function showPasswordSetupForm() {
@@ -258,6 +288,33 @@ function showPasswordSetupForm() {
   requestAccountButton.hidden = true;
   loginDemoActions.hidden = true;
   loginHeadingDescription.textContent = "Create a password to secure your portal account.";
+}
+
+async function openRoleDashboard(profile) {
+  const roleDashboards = window.BSUPortalRoleDashboards;
+  if (!roleDashboards) throw new Error("The role dashboard module is not loaded.");
+  const roleState = await roleDashboards.initialize(supabaseClient, profile);
+  roleRenderSequence += 1;
+  activePortalRole = roleState.role;
+  activePages = roleState.pages;
+  currentModule = "Dashboard";
+  roleDashboards.setupRoleShell();
+  authenticatedState.hidden = true;
+  loginForm.hidden = true;
+  document.querySelector(".login-demo-notice").hidden = true;
+  requestAccountButton.hidden = true;
+  loginDemoActions.hidden = true;
+  welcomeScreen.hidden = true;
+  appShell.hidden = false;
+  pageScrollControls.hidden = false;
+  skipLink.href = "#main-content";
+  const requestedHash = window.location.hash;
+  const initialModule = requestedHash
+    ? Object.keys(activePages).find((name) => slugify(name) === requestedHash.slice(1)) || "Dashboard"
+    : "Dashboard";
+  window.history.replaceState({ moduleName: "Dashboard" }, "", `${window.location.pathname}${window.location.search}`);
+  await renderModule(initialModule, false);
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function showLoginForm() {
@@ -306,7 +363,7 @@ async function restoreSupabaseSession() {
     const { data: userData, error: userError } = await supabaseClient.auth.getUser();
     if (userError || !userData.user) throw userError || new Error("No authenticated user was returned.");
     const profile = await loadAuthenticatedProfile(userData.user.id);
-    showAuthenticatedProfile(profile);
+    await showAuthenticatedProfile(profile);
   } catch (error) {
     console.error("Unable to restore the Supabase session.", error);
     try {
@@ -359,11 +416,13 @@ async function handlePortalSignIn(event) {
     sessionEstablished = true;
 
     const profile = await loadAuthenticatedProfile(sessionData.user.id);
-    if (profile.role !== selectedRoleName()) {
+    const requestedRole = selectedRoleName();
+    const roleMatches = profile.role === requestedRole || (profile.role === "admin" && requestedRole === "faculty_staff");
+    if (!roleMatches) {
       throw new Error("The selected account type does not match the role assigned to this account.");
     }
 
-    showAuthenticatedProfile(profile);
+    await showAuthenticatedProfile(profile);
   } catch (error) {
     console.error("Supabase sign-in failed.", error);
     if (sessionEstablished) {
@@ -462,6 +521,12 @@ async function handlePortalSignOut() {
 
   authenticatedDemoDatasetKey = null;
   passwordFlowActive = false;
+  roleRenderSequence += 1;
+  window.BSUPortalRoleDashboards?.resetStudentShell();
+  window.BSUPortalRoleDashboards?.clear();
+  activePortalRole = "student";
+  activePages = pages;
+  currentModule = "Dashboard";
   showLoginForm();
   returnToWelcome();
 }
@@ -472,7 +537,6 @@ function initializeSupabaseAuth() {
     loginProviderHeading.textContent = "Supabase client settings found";
     loginProviderNote.textContent = "The fictional preview is loaded separately from Supabase. It does not expose official student records.";
     supabaseClient.auth.onAuthStateChange(handleSupabaseAuthStateChange);
-    void restoreSupabaseSession();
   } else {
     loginProviderHeading.textContent = "Supabase is not configured";
     loginProviderNote.textContent = "Add the project URL and publishable key to load the demo preview. Do not enter credentials until sign-in is configured.";
@@ -638,11 +702,13 @@ async function initializePortal() {
     await loadVercelSupabaseConfig();
     initializeSupabaseAuth();
     data = await loadDemoDataset();
-    syncHeaderStudent();
-    const initialModule = window.location.hash
-      ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard"
-      : "Dashboard";
-    renderModule(initialModule, false);
+    if (activePortalRole === "student") {
+      syncHeaderStudent();
+      const initialModule = window.location.hash
+        ? Object.keys(pages).find((name) => slugify(name) === window.location.hash.slice(1)) || "Dashboard"
+        : "Dashboard";
+      renderModule(initialModule, false);
+    }
     demoEntryButton.disabled = false;
     demoDataStatus.textContent = "The fictional preview is live from Supabase. Its demo-only actions do not change university records.";
   } catch (error) {
@@ -657,10 +723,20 @@ async function initializePortal() {
       loginProviderNote.textContent = "Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
     }
     showToast("Demo data could not be loaded from Supabase.");
+  } finally {
+    if (supabaseClient) void restoreSupabaseSession();
   }
 }
 
 async function openDemoPortal() {
+  roleRenderSequence += 1;
+  if (window.BSUPortalRoleDashboards?.currentRole()) {
+    window.BSUPortalRoleDashboards.resetStudentShell();
+    window.BSUPortalRoleDashboards.clear();
+  }
+  activePortalRole = "student";
+  activePages = pages;
+  currentModule = "Dashboard";
   const datasetKey = authenticatedDemoDatasetKey || "student-portal";
   const expectedStudentId = demoUniversityIdByDatasetKey[datasetKey];
   if (!data || data.student.id !== expectedStudentId) {
@@ -674,6 +750,7 @@ async function openDemoPortal() {
     }
   }
 
+  window.BSUPortalRoleDashboards?.resetStudentShell();
   loginIdInput.value = "";
   loginPasswordInput.value = "";
   authMessage.hidden = true;
@@ -1000,6 +1077,7 @@ function renderModuleContent(moduleName) {
 }
 
 function updateNotificationUI() {
+  if (!data || activePortalRole !== "student") return;
   const unread = data.notifications.filter((item) => item.unread).length;
   const counter = document.querySelector("#sidebar-notification-count");
   counter.textContent = unread ? String(unread) : "";
@@ -1017,6 +1095,7 @@ function updateNotificationUI() {
 }
 
 function syncHeaderStudent() {
+  if (!data || activePortalRole !== "student") return;
   document.querySelector("#profile-avatar").textContent = data.student.initials;
   document.querySelector("#profile-name").textContent = data.student.name;
   document.querySelector("#profile-id").textContent = data.student.id;
@@ -1025,26 +1104,57 @@ function syncHeaderStudent() {
   updateNotificationUI();
 }
 
-function renderModule(moduleName, updateHistory = true) {
-  if (!data) {
-    showToast("The Supabase demo dataset is not loaded.");
-    return;
-  }
+async function renderModule(moduleName, updateHistory = true) {
+  const page = activePages[moduleName];
+  if (!page) return;
+  currentModule = moduleName;
 
-  if (moduleName === "Dashboard") {
-    dashboardView.innerHTML = renderDashboard();
-    dashboardView.hidden = false;
-    moduleView.hidden = true;
-    pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> Overview`;
+  if (activePortalRole !== "student") {
+    const renderSequence = ++roleRenderSequence;
+    const roleDashboards = window.BSUPortalRoleDashboards;
+    const roleTitle = activePortalRole === "teacher" ? "Teacher portal" : "Faculty & Staff portal";
+    const target = moduleName === "Dashboard" ? dashboardView : moduleView;
+    dashboardView.hidden = moduleName !== "Dashboard";
+    moduleView.hidden = moduleName === "Dashboard";
+    pageTitle.innerHTML = `${roleTitle} <span class="context-divider">/</span> ${moduleName === "Dashboard" ? "Overview" : escapeHTML(moduleName)}`;
+    if (moduleName !== "Dashboard") {
+      moduleView.innerHTML = `<div class="module-heading"><div class="eyebrow"><span class="eyebrow-line"></span> ${escapeHTML(page.category)}</div><h1>${escapeHTML(moduleName)}<span class="heading-period">.</span></h1><p>${escapeHTML(page.description)}</p></div><div id="module-content"><div class="role-panel" role="status">Loading authorized records...</div></div>`;
+    } else {
+      dashboardView.innerHTML = `<div class="role-panel" role="status">Loading your authorized dashboard...</div>`;
+    }
+
+    try {
+      const content = await roleDashboards.render(moduleName);
+      if (renderSequence !== roleRenderSequence) return;
+      if (moduleName === "Dashboard") {
+        target.innerHTML = content;
+      } else {
+        moduleView.querySelector("#module-content").innerHTML = content;
+      }
+    } catch (error) {
+      const errorContent = roleDashboards.showError(error);
+      if (renderSequence !== roleRenderSequence) return;
+      if (moduleName === "Dashboard") target.innerHTML = errorContent;
+      else moduleView.querySelector("#module-content").innerHTML = errorContent;
+    }
   } else {
-    const page = pages[moduleName];
-    if (!page) return;
-    dashboardView.hidden = true;
-    moduleView.hidden = false;
-    pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> ${escapeHTML(moduleName)}`;
-    moduleView.innerHTML = `<div class="module-heading"><div class="eyebrow"><span class="eyebrow-line"></span> ${escapeHTML(page.category)}</div><h1>${escapeHTML(moduleName)}<span class="heading-period">.</span></h1><p>${escapeHTML(page.description)}</p></div>
-      <div class="module-demo-banner" role="note"><span class="demo-dot"></span><span><strong>DEMO DATA</strong> · Fictional student information and transactions. No university system is connected.</span></div>
-      <div id="module-content">${renderModuleContent(moduleName)}</div>`;
+    if (!data) {
+      showToast("The Supabase demo dataset is not loaded.");
+      return;
+    }
+    if (moduleName === "Dashboard") {
+      dashboardView.innerHTML = renderDashboard();
+      dashboardView.hidden = false;
+      moduleView.hidden = true;
+      pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> Overview`;
+    } else {
+      dashboardView.hidden = true;
+      moduleView.hidden = false;
+      pageTitle.innerHTML = `Student portal <span class="context-divider">/</span> ${escapeHTML(moduleName)}`;
+      moduleView.innerHTML = `<div class="module-heading"><div class="eyebrow"><span class="eyebrow-line"></span> ${escapeHTML(page.category)}</div><h1>${escapeHTML(moduleName)}<span class="heading-period">.</span></h1><p>${escapeHTML(page.description)}</p></div>
+        <div class="module-demo-banner" role="note"><span class="demo-dot"></span><span><strong>DEMO DATA</strong> · Fictional student information and transactions. No university system is connected.</span></div>
+        <div id="module-content">${renderModuleContent(moduleName)}</div>`;
+    }
   }
 
   document.querySelectorAll("[data-module]").forEach((control) => {
@@ -1230,10 +1340,11 @@ async function downloadDemoStudentId() {
 }
 
 function handleClick(event) {
+  if (activePortalRole !== "student") window.BSUPortalRoleDashboards?.handleClick(event);
   const moduleControl = event.target.closest("[data-module]");
   if (moduleControl) {
     event.preventDefault();
-    if (pages[moduleControl.dataset.module]) renderModule(moduleControl.dataset.module);
+    if (activePages[moduleControl.dataset.module]) renderModule(moduleControl.dataset.module);
     return;
   }
 
@@ -1405,10 +1516,19 @@ document.addEventListener("click", (event) => {
   handleClick(event);
 });
 document.addEventListener("change", (event) => {
+  if (activePortalRole !== "student") {
+    const handled = window.BSUPortalRoleDashboards?.handleChange(event, () => renderModule(currentModule, false));
+    if (handled) return;
+  }
   if (event.target.id === "grades-semester") refreshSemester(event.target, document.querySelector("#grades-table"), "grades");
   if (event.target.id === "records-semester") refreshSemester(event.target, document.querySelector("#records-table"), "records");
 });
 document.addEventListener("submit", (event) => {
+  if (activePortalRole !== "student") {
+    event.preventDefault();
+    void window.BSUPortalRoleDashboards?.handleSubmit(event, showToast, () => renderModule(currentModule, false));
+    return;
+  }
   if (event.target.id === "document-request-form") {
     event.preventDefault();
     handleDocumentRequest(event.target);
@@ -1445,7 +1565,7 @@ document.addEventListener("keydown", (event) => {
 
 window.addEventListener("popstate", () => {
   const slug = window.location.hash.slice(1);
-  renderModule(Object.keys(pages).find((name) => slugify(name) === slug) || "Dashboard", false);
+  renderModule(Object.keys(activePages).find((name) => slugify(name) === slug) || "Dashboard", false);
 });
 window.matchMedia("(min-width: 901px)").addEventListener("change", (event) => {
   if (event.matches) setSidebarOpen(false);
