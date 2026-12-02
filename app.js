@@ -46,7 +46,7 @@ const pageScrollControls = document.querySelector(".page-scroll-controls");
 const skipLink = document.querySelector("#skip-link");
 const themePreferenceKey = "bsu-student-portal-theme";
 const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const authCallbackType = new URLSearchParams(window.location.hash.slice(1)).get("type");
+let authCallbackType = new URLSearchParams(window.location.hash.slice(1)).get("type");
 let supabaseClient = null;
 let passwordFlowActive = false;
 
@@ -252,6 +252,30 @@ function showLoginForm() {
   loginHeadingDescription.textContent = "Choose your account type to continue.";
 }
 
+function clearAuthCallbackUrl() {
+  if (!authCallbackType) return;
+  authCallbackType = null;
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${window.location.pathname}${window.location.search}`
+  );
+}
+
+function handleSupabaseAuthStateChange(event, session) {
+  const isAuthCallback = ["invite", "recovery"].includes(authCallbackType);
+  const hasCallbackSession = ["SIGNED_IN", "INITIAL_SESSION"].includes(event) && Boolean(session);
+
+  if (event === "PASSWORD_RECOVERY" || (isAuthCallback && hasCallbackSession)) {
+    passwordFlowActive = true;
+    showPasswordSetupForm();
+    clearAuthCallbackUrl();
+  } else if (event === "INITIAL_SESSION" && isAuthCallback && !session) {
+    clearAuthCallbackUrl();
+    setAuthMessage("This account link could not be verified or has expired. Request a new reset link or contact the portal administrator.");
+  }
+}
+
 async function restoreSupabaseSession() {
   if (!supabaseClient) return;
   try {
@@ -426,17 +450,7 @@ function initializeSupabaseAuth() {
   if (supabaseClient) {
     loginProviderHeading.textContent = "Supabase client settings found";
     loginProviderNote.textContent = "The fictional preview is loaded separately from Supabase. It does not expose official student records.";
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      const callbackSession = ["SIGNED_IN", "INITIAL_SESSION"].includes(event) && Boolean(session);
-      if (event === "PASSWORD_RECOVERY"
-        || (callbackSession && ["invite", "recovery"].includes(authCallbackType))) {
-        passwordFlowActive = true;
-        showPasswordSetupForm();
-      } else if (event === "INITIAL_SESSION"
-        && ["invite", "recovery"].includes(authCallbackType) && !session) {
-        setAuthMessage("This account link could not be verified or has expired. Request a new reset link or contact the portal administrator.");
-      }
-    });
+    supabaseClient.auth.onAuthStateChange(handleSupabaseAuthStateChange);
     void restoreSupabaseSession();
   } else {
     loginProviderHeading.textContent = "Supabase is not configured";
@@ -503,6 +517,7 @@ async function handlePasswordSetup(event) {
     const { error } = await supabaseClient.auth.updateUser({ password });
     if (error) throw error;
 
+    clearAuthCallbackUrl();
     passwordSetupForm.reset();
     passwordSetupForm.hidden = true;
     passwordSetupDoneButton.hidden = false;

@@ -49,7 +49,7 @@ The role selected during registration is only a request. It cannot grant permiss
 
 ## 3. Seed and load the fictional portal preview
 
-`supabase/seed.sql` upserts the fictional dataset formerly bundled in `demo-data.js` and the profile for the existing Alexandra Mae Santos demo Auth account. The profile seed runs only if its Auth UUID exists in the project; it never creates Auth users or passwords. It does not insert official student, academic, or finance records. Browser clients can read the active demo dataset but cannot write to it.
+`supabase/seed.sql` upserts the fictional dataset formerly bundled in `demo-data.js` and profiles for the Alexandra Mae Santos and Mikaela Rose Dizon demo Auth accounts. The profile seeds run only if their Auth UUIDs exist in the project; they never create Auth users or passwords. They do not insert official student, academic, or finance records. Browser clients can read the active demo dataset but cannot write to it.
 
 For a local Supabase database, the configured seed runs on reset:
 
