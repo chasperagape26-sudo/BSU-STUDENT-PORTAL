@@ -152,12 +152,12 @@
             <span class="login-kicker">SUPABASE AUTHENTICATED</span>
             <h3 id="authenticated-heading">Account verified</h3>
             <p class="authenticated-account" id="authenticated-account"></p>
-            <p class="authenticated-data-note">Live academic records are not connected in this prototype. Fictional demo records remain separate and will not be shown as your account data.</p>
+            <p class="authenticated-data-note">Live academic records are not connected in this prototype.</p>
             <button class="button button-secondary sign-out-button" id="supabase-sign-out" type="button">Sign out</button>
           </section>
 
           <div class="login-actions login-demo-actions">
-            <button class="button button-secondary demo-entry-button" id="open-demo-portal" type="button" disabled>Explore Student Demo <svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
+            <button class="button button-secondary demo-entry-button" id="open-demo-portal" type="button" disabled><span id="demo-entry-label">Explore Student Demo</span> <svg class="icon"><use href="#i-arrow-up-right"></use></svg></button>
           </div>
           <button class="request-account-button" id="request-account-button" type="button">Request an account</button>
           <p class="demo-entry-note" id="demo-data-status" role="status" aria-live="polite">Loading the fictional preview from Supabase...</p>
@@ -479,6 +479,6 @@
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js?v=setup-01"></script>
-    <script src="app.js?v=password-callback-02"></script>
+    <script src="app.js?v=demo-datasets-01"></script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 let data = null;
+let authenticatedDemoDatasetKey = null;
 const sidebar = document.querySelector("#sidebar");
 const scrim = document.querySelector("#sidebar-scrim");
 const menuButton = document.querySelector("#menu-button");
@@ -49,6 +50,14 @@ const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
 let authCallbackType = new URLSearchParams(window.location.hash.slice(1)).get("type");
 let supabaseClient = null;
 let passwordFlowActive = false;
+const demoDatasetByUniversityId = Object.freeze({
+  "DEMO-2026-001": "student-portal",
+  "DEMO-2026-002": "student-portal-demo-2026-002"
+});
+const demoUniversityIdByDatasetKey = Object.freeze({
+  "student-portal": "DEMO-2026-001",
+  "student-portal-demo-2026-002": "DEMO-2026-002"
+});
 
 const pages = {
   Dashboard: { icon: "grid", category: "STUDENT SPACE", description: "Your studies, university services, and campus updates in one place." },
@@ -218,14 +227,23 @@ function showAuthenticatedProfile(profile) {
   const name = profile.full_name || "Portal account";
   const identifier = profile.university_id ? ` · ${profile.university_id}` : "";
   const role = profile.role === "faculty_staff" ? "Faculty & Staff" : profile.role;
+  authenticatedDemoDatasetKey = demoDatasetByUniversityId[profile.university_id] || null;
   authenticatedAccount.textContent = `${name}${identifier} · ${role}`;
+  document.querySelector(".authenticated-data-note").textContent = authenticatedDemoDatasetKey
+    ? "This account opens its own fictional demo student record. It is not connected to official BSU systems."
+    : "Live academic records are not connected in this prototype. Contact the portal administrator about account access.";
   passwordSetupState.hidden = true;
   authenticatedState.hidden = false;
   loginForm.hidden = true;
   document.querySelector(".login-demo-notice").hidden = true;
   requestAccountButton.hidden = true;
-  loginDemoActions.hidden = false;
-  loginHeadingDescription.textContent = "Live student records are not connected in this prototype.";
+  loginDemoActions.hidden = !authenticatedDemoDatasetKey;
+  demoEntryButton.querySelector("#demo-entry-label").textContent = authenticatedDemoDatasetKey
+    ? "Open your student portal"
+    : "Explore Student Demo";
+  loginHeadingDescription.textContent = authenticatedDemoDatasetKey
+    ? "Your demo student profile is ready."
+    : "Live student records are not connected in this prototype.";
   authMessage.hidden = true;
 }
 
@@ -243,12 +261,14 @@ function showPasswordSetupForm() {
 }
 
 function showLoginForm() {
+  authenticatedDemoDatasetKey = null;
   passwordSetupState.hidden = true;
   authenticatedState.hidden = true;
   loginForm.hidden = false;
   document.querySelector(".login-demo-notice").hidden = false;
   requestAccountButton.hidden = false;
   loginDemoActions.hidden = false;
+  demoEntryButton.querySelector("#demo-entry-label").textContent = "Explore Student Demo";
   loginHeadingDescription.textContent = "Choose your account type to continue.";
 }
 
@@ -440,6 +460,7 @@ async function handlePortalSignOut() {
     }
   }
 
+  authenticatedDemoDatasetKey = null;
   passwordFlowActive = false;
   showLoginForm();
   returnToWelcome();
@@ -590,7 +611,7 @@ function validateDemoDataset(payload) {
   return payload;
 }
 
-async function loadDemoDataset() {
+async function loadDemoDataset(datasetKey = "student-portal") {
   if (!supabaseClient) {
     throw new Error("Supabase client configuration is missing.");
   }
@@ -598,7 +619,7 @@ async function loadDemoDataset() {
   const { data: dataset, error } = await supabaseClient
     .from("bsu_portal_demo_datasets")
     .select("payload")
-    .eq("dataset_key", "student-portal")
+    .eq("dataset_key", datasetKey)
     .eq("is_active", true)
     .maybeSingle();
 
@@ -639,10 +660,18 @@ async function initializePortal() {
   }
 }
 
-function openDemoPortal() {
-  if (!data) {
-    showToast("The demo preview is unavailable until its Supabase dataset is loaded.");
-    return;
+async function openDemoPortal() {
+  const datasetKey = authenticatedDemoDatasetKey || "student-portal";
+  const expectedStudentId = demoUniversityIdByDatasetKey[datasetKey];
+  if (!data || data.student.id !== expectedStudentId) {
+    try {
+      data = await loadDemoDataset(datasetKey);
+      syncHeaderStudent();
+    } catch (error) {
+      console.error("Unable to load the selected student demo dataset.", error);
+      showToast("The selected student demo is unavailable. Check that its dataset has been seeded.");
+      return;
+    }
   }
 
   loginIdInput.value = "";

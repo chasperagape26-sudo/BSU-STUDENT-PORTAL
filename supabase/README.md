@@ -49,7 +49,7 @@ The role selected during registration is only a request. It cannot grant permiss
 
 ## 3. Seed and load the fictional portal preview
 
-`supabase/seed.sql` upserts the fictional dataset formerly bundled in `demo-data.js` and profiles for the Alexandra Mae Santos and Mikaela Rose Dizon demo Auth accounts. The profile seeds run only if their Auth UUIDs exist in the project; they never create Auth users or passwords. They do not insert official student, academic, or finance records. Browser clients can read the active demo dataset but cannot write to it.
+`supabase/seed.sql` upserts fictional datasets for the Alexandra Mae Santos (`DEMO-2026-001`) and Mikaela Rose Dizon (`DEMO-2026-002`) demo accounts, plus their portal profiles. The second dataset is derived from the first with Mikaela's identity and distinct academic summary values. Profile seeds run only if their Auth UUIDs exist in the project; they never create Auth users or passwords. These datasets do not insert official student, academic, or finance records. Browser clients can read the active demo datasets but cannot write to them.
 
 For a local Supabase database, the configured seed runs on reset:
 
@@ -58,9 +58,9 @@ supabase start
 supabase db reset
 ```
 
-For the linked hosted project, first apply pending migrations with `supabase db push`, then run the contents of `supabase/seed.sql` in that project's Supabase SQL Editor. The CLI's local seed configuration does not automatically seed a hosted database. Do not run `supabase db reset` against a hosted project.
+For the linked hosted project, first apply pending migrations with `supabase db push`, then run the contents of `supabase/seed.sql` in that project's Supabase SQL Editor. The migration `20261202050000_multiple_public_demo_datasets.sql` explicitly permits both demo dataset keys. The CLI's local seed configuration does not automatically seed a hosted database. Do not run `supabase db reset` against a hosted project.
 
-After the demo migration and seed are applied, the portal fetches the active payload using the browser's publishable key. The demo entry remains disabled and displays an unavailable status if Supabase is unconfigured, the migration is missing, or no active dataset is seeded; it does not fall back to bundled student data.
+After the demo migrations and seed are applied, the portal fetches the active payload using the browser's publishable key. Authenticated `DEMO-2026-001` and `DEMO-2026-002` profiles open their matching datasets; other accounts do not fall back to Alexandra's fictional record. The public demo entry loads `DEMO-2026-001`. The demo entry remains disabled and displays an unavailable status if Supabase is unconfigured, the migration is missing, or the default dataset is not seeded; it does not fall back to bundled student data.
 
 ## 4. Configure Auth and the Edge Function
 
