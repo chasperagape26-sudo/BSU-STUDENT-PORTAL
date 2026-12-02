@@ -52,6 +52,8 @@ The role selected during registration is only a request. It cannot grant permiss
 
 Apply the role-dashboard migration before signing in with a teacher or faculty/staff account. Teachers receive access only to sections whose `instructor_user_id` is their authenticated profile. The migration adds attendance and raw assessment tables because the existing schema had neither; raw assessment scores are not converted into course totals or final grades. The university's official grading rules must be confirmed before any grade calculation is introduced.
 
+The login screen also offers an **Explore Teacher Dashboard Preview** with fictional sample classes, students, schedules, attendance, raw scores, announcements, and academic activities. It is read-only, does not authenticate a user, and does not read or write Supabase data.
+
 Faculty/staff dashboard modules are hidden until an active account receives explicit permissions in `bsu_portal_staff_permissions`. Use a `NULL` `college_id` for institution-wide access, or the college UUID for a scoped grant. A trusted administrator can assign a grant in the SQL Editor:
 
 ```sql

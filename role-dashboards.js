@@ -41,6 +41,7 @@
   let client = null;
   let profile = null;
   let activeRole = null;
+  let demoMode = false;
   let teacherContext = null;
   let staffPermissions = [];
   let currentModule = "Dashboard";
@@ -104,6 +105,12 @@
 
   function formatTime(value) {
     if (!value) return "—";
+    if (value.includes("T")) {
+      const timestamp = new Date(value);
+      return Number.isNaN(timestamp.getTime())
+        ? String(value)
+        : new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(timestamp);
+    }
     const [hour, minute] = value.slice(0, 5).split(":").map(Number);
     const date = new Date();
     date.setHours(hour, minute, 0, 0);
@@ -172,6 +179,7 @@
     if (profileError) throw new Error(`Could not load role profile details: ${profileError.message}`);
     profile = { ...authenticatedProfile, ...profileDetails };
     activeRole = authenticatedProfile.role;
+    demoMode = false;
     currentModule = "Dashboard";
     Object.keys(selection).forEach((key) => { selection[key] = ""; });
     if (activeRole === "teacher") {
@@ -300,6 +308,173 @@
     };
   }
 
+  async function initializeTeacherDemo() {
+    client = null;
+    profile = {
+      id: "teacher-preview-profile",
+      role: "teacher",
+      full_name: "Jordan Reyes",
+      university_id: "DEMO-TEACHER-001",
+      status: "active",
+      department_name: "Department of Information Technology"
+    };
+    activeRole = "teacher";
+    demoMode = true;
+    currentModule = "Dashboard";
+    staffPermissions = [];
+    Object.keys(selection).forEach((key) => { selection[key] = ""; });
+    teacherContext = createTeacherDemoContext(profile.id);
+    return { pages: pageMap(), groups: navigationGroups(), role: activeRole };
+  }
+
+  function createTeacherDemoContext(teacherId) {
+    const academicYear = { id: "demo-year", label: "2026–2027", status: "active" };
+    const term = { id: "demo-term", name: "First Semester", academic_year_id: academicYear.id, status: "in_progress" };
+    const college = { id: "demo-college", name: "College of Information Sciences", code: "CIS" };
+    const program = { id: "demo-program", name: "BS Information Technology", code: "BSIT" };
+    const courses = [
+      { id: "demo-course-311", code: "IT 311", title: "Advanced Database Management", units: 3 },
+      { id: "demo-course-312", code: "IT 312", title: "Web Systems and Technologies", units: 3 },
+      { id: "demo-course-313", code: "IT 313", title: "Information Assurance and Security", units: 3 }
+    ];
+    const sections = [
+      { id: "demo-section-311", term_id: term.id, course_id: courses[0].id, section_code: "BSIT-3A", room: "CIS 204", capacity: 35, status: "open", instructor_user_id: teacherId },
+      { id: "demo-section-312", term_id: term.id, course_id: courses[1].id, section_code: "BSIT-3A", room: "CIS Lab 2", capacity: 30, status: "open", instructor_user_id: teacherId },
+      { id: "demo-section-313", term_id: term.id, course_id: courses[2].id, section_code: "BSIT-3B", room: "CIS 301", capacity: 32, status: "open", instructor_user_id: teacherId }
+    ].map((section) => ({
+      ...section,
+      course: courses.find((course) => course.id === section.course_id),
+      term,
+      academicYear
+    }));
+    const students = [
+      { id: "demo-student-001", full_name: "Alyssa Martin", university_id: "DEMO-STU-001", year_level: 3 },
+      { id: "demo-student-002", full_name: "Noah Dela Cruz", university_id: "DEMO-STU-002", year_level: 3 },
+      { id: "demo-student-003", full_name: "Mika Santos", university_id: "DEMO-STU-003", year_level: 3 },
+      { id: "demo-student-004", full_name: "Ethan Flores", university_id: "DEMO-STU-004", year_level: 3 },
+      { id: "demo-student-005", full_name: "Leah Ramos", university_id: "DEMO-STU-005", year_level: 3 },
+      { id: "demo-student-006", full_name: "Caleb Garcia", university_id: "DEMO-STU-006", year_level: 2 }
+    ];
+    const enrollmentByStudent = new Map(students.map((student, index) => [student.id, {
+      id: `demo-enrollment-${index + 1}`,
+      student_user_id: student.id,
+      term_id: term.id,
+      status: "enrolled",
+      submitted_at: demoDateOffset(-20 - index, 9)
+    }]));
+    const assignments = [
+      ["demo-section-311", "demo-student-001"],
+      ["demo-section-311", "demo-student-002"],
+      ["demo-section-311", "demo-student-003"],
+      ["demo-section-311", "demo-student-004"],
+      ["demo-section-312", "demo-student-001"],
+      ["demo-section-312", "demo-student-002"],
+      ["demo-section-312", "demo-student-005"],
+      ["demo-section-312", "demo-student-006"],
+      ["demo-section-313", "demo-student-003"],
+      ["demo-section-313", "demo-student-004"],
+      ["demo-section-313", "demo-student-005"]
+    ];
+    const enrollmentCourses = assignments.map(([sectionId, studentId], index) => ({
+      id: `demo-enrollment-course-${index + 1}`,
+      section_id: sectionId,
+      enrollment_id: enrollmentByStudent.get(studentId).id,
+      status: "registered",
+      enrollment: enrollmentByStudent.get(studentId)
+    }));
+    const meetings = [
+      { id: "demo-meeting-311-mon", section_id: "demo-section-311", weekday: 1, starts_at: "08:00:00", ends_at: "09:30:00", room: "CIS 204" },
+      { id: "demo-meeting-311-wed", section_id: "demo-section-311", weekday: 3, starts_at: "08:00:00", ends_at: "09:30:00", room: "CIS 204" },
+      { id: "demo-meeting-312-tue", section_id: "demo-section-312", weekday: 2, starts_at: "10:00:00", ends_at: "11:30:00", room: "CIS Lab 2" },
+      { id: "demo-meeting-312-thu", section_id: "demo-section-312", weekday: 4, starts_at: "10:00:00", ends_at: "11:30:00", room: "CIS Lab 2" },
+      { id: "demo-meeting-313-wed", section_id: "demo-section-313", weekday: 3, starts_at: "13:00:00", ends_at: "14:30:00", room: "CIS 301" },
+      { id: "demo-meeting-313-fri", section_id: "demo-section-313", weekday: 5, starts_at: "13:00:00", ends_at: "14:30:00", room: "CIS 301" }
+    ];
+    const todayWeekday = new Date().getDay() || 7;
+    const todaysAttendance = meetings
+      .filter((meeting) => meeting.weekday === todayWeekday)
+      .flatMap((meeting) => enrollmentCourses
+        .filter((row) => row.section_id === meeting.section_id)
+        .slice(0, 2)
+        .map((row, index) => ({
+          id: `demo-attendance-${meeting.id}-${row.enrollment.student_user_id}`,
+          section_id: meeting.section_id,
+          student_user_id: row.enrollment.student_user_id,
+          class_meeting_id: meeting.id,
+          session_date: localDateValue(),
+          status: index === 0 ? "present" : "late",
+          updated_at: demoDateOffset(0, 12)
+        })));
+    const previousWeek = new Date();
+    previousWeek.setDate(previousWeek.getDate() - 7);
+    const previousWeekDate = localDateValue(previousWeek);
+    const attendanceHistory = meetings.flatMap((meeting) => enrollmentCourses
+      .filter((row) => row.section_id === meeting.section_id)
+      .slice(0, 3)
+      .map((row, index) => ({
+        id: `demo-history-${meeting.id}-${row.enrollment.student_user_id}`,
+        section_id: meeting.section_id,
+        student_user_id: row.enrollment.student_user_id,
+        class_meeting_id: meeting.id,
+        session_date: previousWeekDate,
+        status: ["present", "late", "absent"][index],
+        updated_at: demoDateOffset(-7, 16)
+      })));
+    const attendance = [...todaysAttendance, ...attendanceHistory];
+    const assessments = [
+      { id: "demo-assessment-311-quiz", section_id: "demo-section-311", title: "Database Design Quiz", category: "Quiz", max_points: 20, due_at: demoDateOffset(2, 17), created_at: demoDateOffset(-7, 9) },
+      { id: "demo-assessment-312-lab", section_id: "demo-section-312", title: "Responsive Interface Lab", category: "Laboratory", max_points: 30, due_at: demoDateOffset(4, 17), created_at: demoDateOffset(-5, 9) },
+      { id: "demo-assessment-313-exam", section_id: "demo-section-313", title: "Security Principles Examination", category: "Examination", max_points: 50, due_at: demoDateOffset(8, 17), created_at: demoDateOffset(-3, 9) }
+    ];
+    const scores = new Map();
+    const gradeRecords = new Map();
+    enrollmentCourses.forEach((row, index) => {
+      gradeRecords.set(row.id, { status: index % 3 === 0 ? "pending" : "posted" });
+      const assessment = assessments.find((item) => item.section_id === row.section_id);
+      if (assessment && index % 4 !== 0) {
+        scores.set(`${assessment.id}:${row.id}`, {
+          id: `demo-score-${index + 1}`,
+          assessment_id: assessment.id,
+          enrollment_course_id: row.id,
+          earned_points: Math.min(assessment.max_points, 14 + (index % 7))
+        });
+      }
+    });
+    const announcements = [
+      { id: "demo-announcement-1", section_id: "demo-section-311", title: "Database project consultation hours", body: "Bring your schema draft to the next lab consultation. Please include your relationship diagram and sample queries.", status: "published", created_by: teacherId, created_at: demoDateOffset(-1, 10), published_at: demoDateOffset(-1, 10) },
+      { id: "demo-announcement-2", section_id: "demo-section-312", title: "Web systems lab materials", body: "The responsive layout exercise and accessibility checklist are ready for review before the next class.", status: "published", created_by: teacherId, created_at: demoDateOffset(-2, 14), published_at: demoDateOffset(-2, 14) },
+      { id: "demo-announcement-3", section_id: "demo-section-313", title: "Review topics for the security examination", body: "Review the lecture notes on authentication, threat modeling, and secure application practices.", status: "draft", created_by: teacherId, created_at: demoDateOffset(-3, 11), published_at: null }
+    ];
+    const events = [
+      { id: "demo-event-1", category: "Academic", title: "CIS student research forum", description: "Student project presentations and research discussions.", location: "CIS Auditorium", starts_at: demoDateOffset(3, 9), ends_at: demoDateOffset(3, 12), status: "published" },
+      { id: "demo-event-2", category: "Examination", title: "Midterm examination period", description: "Sample academic calendar entry for the teacher dashboard preview.", location: "Assigned classrooms", starts_at: demoDateOffset(7, 8), ends_at: demoDateOffset(9, 17), status: "scheduled" },
+      { id: "demo-event-3", category: "Faculty", title: "Department planning meeting", description: "Sample department activity for preview purposes.", location: "CIS Conference Room", starts_at: demoDateOffset(5, 14), ends_at: demoDateOffset(5, 15), status: "published" }
+    ];
+    return {
+      sections,
+      meetings,
+      enrollments: [...enrollmentByStudent.values()],
+      enrollmentCourses,
+      profiles: new Map(students.map((student) => [student.id, { id: student.id, full_name: student.full_name, university_id: student.university_id, role: "student" }])),
+      studentRecords: new Map(students.map((student) => [student.id, { user_id: student.id, college_id: college.id, program_id: program.id, year_level: student.year_level }])),
+      colleges: new Map([[college.id, college]]),
+      programs: new Map([[program.id, program]]),
+      gradeRecords,
+      attendance,
+      assessments,
+      scores,
+      announcements,
+      events
+    };
+  }
+
+  function demoDateOffset(dayOffset, hour) {
+    const date = new Date();
+    date.setDate(date.getDate() + dayOffset);
+    date.setHours(hour, 0, 0, 0);
+    return date.toISOString();
+  }
+
   function moduleButton(name) {
     return `<button class="nav-link" type="button" data-module="${escapeAttr(name)}">${icon(pageMap()[name]?.icon || "grid")}<span>${escapeHTML(name)}</span></button>`;
   }
@@ -321,24 +496,47 @@
     getNavigationMarkup();
     const roleLabel = activeRole === "teacher" ? "TEACHER PORTAL" : "FACULTY & STAFF PORTAL";
     document.querySelector(".brand-subtitle").textContent = roleLabel;
-    document.querySelector(".prototype-banner").innerHTML = `<span class="prototype-indicator"></span><span><strong>AUTHORIZED ROLE VIEW</strong> · Data is loaded from Supabase and restricted by your account permissions.</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`;
+    document.querySelector(".prototype-banner").innerHTML = demoMode
+      ? `<span class="prototype-indicator"></span><span><strong>FICTIONAL TEACHER PREVIEW</strong> · Sample records · Read only · Not connected to BSU systems.</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`
+      : `<span class="prototype-indicator"></span><span><strong>AUTHORIZED ROLE VIEW</strong> · Data is loaded from Supabase and restricted by your account permissions.</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`;
     document.querySelector(".notification-button").parentElement.hidden = true;
     document.querySelector("#profile-avatar").textContent = profile.full_name.split(/\s+/).map((part) => part[0] || "").join("").slice(0, 2).toUpperCase();
     document.querySelector("#profile-name").textContent = profile.full_name || "Portal account";
     document.querySelector("#profile-id").textContent = profile.university_id || "Verified account";
     document.querySelector("#profile-menu-name").textContent = profile.full_name || "Portal account";
     document.querySelector("#profile-menu-program").textContent = profile.department_name || profile.office_name || (activeRole === "teacher" ? "Teacher account" : "Faculty & Staff account");
+    const roleSignOutButton = document.querySelector("#role-sign-out-button");
+    if (roleSignOutButton) {
+      const label = demoMode ? "Exit preview" : "Log out";
+      roleSignOutButton.hidden = activeRole !== "teacher";
+      roleSignOutButton.dataset.action = demoMode ? "exit-demo-preview" : "sign-out";
+      roleSignOutButton.setAttribute("aria-label", label);
+      roleSignOutButton.title = label;
+      roleSignOutButton.querySelector("span").textContent = label;
+    }
+    const signOutButton = document.querySelector('#profile-popover [data-action="sign-out"], #profile-popover [data-action="exit-demo-preview"]');
+    if (signOutButton) {
+      signOutButton.dataset.action = demoMode ? "exit-demo-preview" : "sign-out";
+      signOutButton.textContent = demoMode ? "Exit demo preview" : "Log out";
+    }
   }
 
   function resetStudentShell() {
     if (!activeRole) return;
     activeRole = null;
+    demoMode = false;
     teacherContext = null;
     staffPermissions = [];
     document.querySelector(".brand-subtitle").textContent = "STUDENT PORTAL · DEMO";
     document.querySelector(".prototype-banner").innerHTML = `<span class="prototype-indicator"></span><span><strong>DEMO DATA</strong> · Fictional student profile and records · Not connected to BSU systems</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`;
     document.querySelector(".notification-button").parentElement.hidden = false;
-    document.querySelector("#profile-menu-program").textContent = `${data.student.program} · demo account`;
+    document.querySelector("#role-sign-out-button").hidden = true;
+    const signOutButton = document.querySelector('#profile-popover [data-action="sign-out"], #profile-popover [data-action="exit-demo-preview"]');
+    if (signOutButton) {
+      signOutButton.dataset.action = "sign-out";
+      signOutButton.textContent = "Log out";
+    }
+    document.querySelector("#profile-menu-program").textContent = `${data?.student?.program || "Student account"} · demo`;
     getNavigationMarkupForStudent();
   }
 
@@ -530,15 +728,20 @@
   }
 
   function renderTeacherAttendance() {
-    const sectionId = selection.attendanceSectionId || teacherContext.sections[0]?.id || "";
+    const todayWeekday = new Date().getDay() || 7;
+    const todayMeeting = demoMode ? teacherContext.meetings.find((meeting) => meeting.weekday === todayWeekday) : null;
+    const sectionId = selection.attendanceSectionId || todayMeeting?.section_id || teacherContext.sections[0]?.id || "";
     const meetings = sectionId ? sectionMeetings(sectionId) : [];
-    const meetingId = selection.attendanceMeetingId || meetings[0]?.id || "";
+    const meetingId = selection.attendanceMeetingId || meetings.find((meeting) => meeting.weekday === todayWeekday)?.id || meetings[0]?.id || "";
     const date = attendanceDate();
     const existing = attendanceRecordMap(sectionId, meetingId, date);
     const roster = sectionId ? sectionStudents(sectionId) : [];
     const rowsHTML = roster.map((student) => {
       const record = existing.get(student.studentUserId);
-      return `<tr><td data-label="Student"><strong>${escapeHTML(student.profile?.full_name || "Student profile unavailable")}</strong><small>${escapeHTML(student.profile?.university_id || "ID not available")}</small></td><td data-label="Program">${escapeHTML(teacherContext.programs.get(student.record?.program_id)?.name || "—")}</td><td data-label="Attendance"><select name="attendance:${escapeAttr(student.studentUserId)}" aria-label="Attendance for ${escapeAttr(student.profile?.full_name || student.studentUserId)}"><option value="">Not marked</option><option value="present"${record?.status === "present" ? " selected" : ""}>Present</option><option value="absent"${record?.status === "absent" ? " selected" : ""}>Absent</option><option value="late"${record?.status === "late" ? " selected" : ""}>Late</option></select></td></tr>`;
+      const attendanceValue = demoMode
+        ? statusBadge(record?.status || "not marked")
+        : `<select name="attendance:${escapeAttr(student.studentUserId)}" aria-label="Attendance for ${escapeAttr(student.profile?.full_name || student.studentUserId)}"><option value="">Not marked</option><option value="present"${record?.status === "present" ? " selected" : ""}>Present</option><option value="absent"${record?.status === "absent" ? " selected" : ""}>Absent</option><option value="late"${record?.status === "late" ? " selected" : ""}>Late</option></select>`;
+      return `<tr><td data-label="Student"><strong>${escapeHTML(student.profile?.full_name || "Student profile unavailable")}</strong><small>${escapeHTML(student.profile?.university_id || "ID not available")}</small></td><td data-label="Program">${escapeHTML(teacherContext.programs.get(student.record?.program_id)?.name || "—")}</td><td data-label="Attendance">${attendanceValue}</td></tr>`;
     });
     const historyRows = teacherContext.attendance.slice(0, 12).map((record) => `<tr><td data-label="Date">${escapeHTML(formatDate(record.session_date))}</td><td data-label="Class">${escapeHTML(sectionName(teacherContext.sections.find((item) => item.id === record.section_id) || {}))}</td><td data-label="Student">${escapeHTML(profileName(record.student_user_id))} · ${escapeHTML(studentId(record.student_user_id))}</td><td data-label="Status">${statusBadge(record.status)}</td><td data-label="Updated">${escapeHTML(formatDate(record.updated_at))}</td></tr>`);
     return `<div class="role-page-stack">
@@ -547,14 +750,16 @@
           <div class="role-form-grid"><label>Class section<select name="section_id" data-role-change="attendance-section" required>${classOptions(sectionId)}</select></label>
             <label>Class session<select name="class_meeting_id" data-role-change="attendance-meeting" required>${meetings.map((meeting) => `<option value="${escapeAttr(meeting.id)}"${meeting.id === meetingId ? " selected" : ""}>${escapeHTML(weekdays[meeting.weekday - 1])} · ${escapeHTML(formatTime(meeting.starts_at))}–${escapeHTML(formatTime(meeting.ends_at))} · ${escapeHTML(meeting.room || "Room not assigned")}</option>`).join("")}</select></label>
             <label>Session date<input type="date" name="session_date" data-role-change="attendance-date" value="${escapeAttr(date)}" required></label></div>
-          ${meetings.length ? `<p class="role-inline-note">Only students enrolled in this assigned section are listed. Leave a student as “Not marked” to keep the record pending.</p>
+          ${meetings.length ? `<p class="role-inline-note">${demoMode ? "Fictional sample attendance is shown for preview only. Changes are disabled." : "Only students enrolled in this assigned section are listed. Leave a student as “Not marked” to keep the record pending."}</p>
             ${table(["Student", "Program", "Attendance"], rowsHTML, "Attendance roster")}
-            <button class="button button-primary" type="submit"${roster.length ? "" : " disabled"}>Save attendance</button>` : emptyState("No sessions configured", "This section has no class-meeting record in Supabase.")}</form>` : emptyState("No assigned classes", "Attendance access is limited to sections assigned to your authenticated teacher profile.")}</section>
+            <button class="button button-primary" type="submit"${roster.length && !demoMode ? "" : " disabled"}>${demoMode ? "Preview is read-only" : "Save attendance"}</button>` : emptyState("No sessions configured", demoMode ? "This sample section has no class meetings." : "This section has no class-meeting record in Supabase.")}</form>` : emptyState("No assigned classes", "Attendance access is limited to sections assigned to your authenticated teacher profile.")}</section>
       <section class="role-panel"><div class="role-panel-heading"><div><span class="eyebrow-small">RECENT RECORDS</span><h2>Attendance history</h2></div></div>${table(["Date", "Class", "Student", "Status", "Updated"], historyRows, "Recent attendance records")}</section>
     </div>`;
   }
 
   function renderTeacherGrades() {
+    const disabled = demoMode ? " disabled" : "";
+    const readOnly = demoMode ? " readonly" : "";
     const sectionId = selection.gradeSectionId || teacherContext.sections[0]?.id || "";
     const assessments = teacherContext.assessments.filter((item) => item.section_id === sectionId);
     const assessmentId = selection.gradeAssessmentId || assessments[0]?.id || "";
@@ -562,24 +767,24 @@
     const roster = sectionId ? sectionStudents(sectionId) : [];
     const scoreRows = roster.map((student) => {
       const score = assessment && teacherContext.scores.get(`${assessment.id}:${student.enrollmentCourse.id}`);
-      return `<tr><td data-label="Student"><strong>${escapeHTML(student.profile?.full_name || "Student profile unavailable")}</strong><small>${escapeHTML(student.profile?.university_id || "ID not available")}</small></td><td data-label="Program">${escapeHTML(teacherContext.programs.get(student.record?.program_id)?.name || "—")}</td><td data-label="Raw score"><input class="role-score-input" type="number" min="0" max="${escapeAttr(assessment?.max_points || 0)}" step="0.01" name="score:${escapeAttr(student.enrollmentCourse.id)}" value="${score ? escapeAttr(score.earned_points) : ""}" aria-label="Raw score for ${escapeAttr(student.profile?.full_name || student.studentUserId)}" placeholder="Not entered"></td><td data-label="Final grade">${statusBadge(teacherContext.gradeRecords.get(student.enrollmentCourse.id)?.status || "not submitted")}</td></tr>`;
+      return `<tr><td data-label="Student"><strong>${escapeHTML(student.profile?.full_name || "Student profile unavailable")}</strong><small>${escapeHTML(student.profile?.university_id || "ID not available")}</small></td><td data-label="Program">${escapeHTML(teacherContext.programs.get(student.record?.program_id)?.name || "—")}</td><td data-label="Raw score"><input class="role-score-input" type="number" min="0" max="${escapeAttr(assessment?.max_points || 0)}" step="0.01" name="score:${escapeAttr(student.enrollmentCourse.id)}" value="${score ? escapeAttr(score.earned_points) : ""}" aria-label="Raw score for ${escapeAttr(student.profile?.full_name || student.studentUserId)}" placeholder="Not entered"${readOnly}></td><td data-label="Final grade">${statusBadge(teacherContext.gradeRecords.get(student.enrollmentCourse.id)?.status || "not submitted")}</td></tr>`;
     });
     return `<div class="role-page-stack">
-      <section class="role-callout">${icon("chart")}<span><strong>Raw assessment scores only.</strong> The database has no official BSU grading formula or category weights. This gradebook does not calculate totals, averages, or final grades.</span></section>
+      <section class="role-callout">${icon("chart")}<span><strong>Raw assessment scores only.</strong> The database has no official BSU grading formula or category weights. This gradebook does not calculate totals, averages, or final grades.${demoMode ? " Sample scores are fictional and read-only." : ""}</span></section>
       <section class="role-panel"><div class="role-panel-heading"><div><span class="eyebrow-small">ASSESSMENT SETUP</span><h2>Create assessment</h2></div></div>
         ${teacherContext.sections.length ? `<form class="role-form role-form-inline" id="teacher-assessment-form">
-          <label>Assigned class<select name="section_id" required>${classOptions(sectionId)}</select></label>
-          <label>Assessment title<input name="title" type="text" maxlength="200" required></label>
-          <label>Category<input name="category" type="text" maxlength="80" placeholder="e.g. Quiz, Laboratory" required></label>
-          <label>Maximum points<input name="max_points" type="number" min="0.01" step="0.01" required></label>
-          <label>Due date<input name="due_at" type="date"></label>
-          <button class="button button-primary" type="submit">Add assessment</button>
+          <label>Assigned class<select name="section_id" required${disabled}>${classOptions(sectionId)}</select></label>
+          <label>Assessment title<input name="title" type="text" maxlength="200" required${disabled}></label>
+          <label>Category<input name="category" type="text" maxlength="80" placeholder="e.g. Quiz, Laboratory" required${disabled}></label>
+          <label>Maximum points<input name="max_points" type="number" min="0.01" step="0.01" required${disabled}></label>
+          <label>Due date<input name="due_at" type="date"${disabled}></label>
+          <button class="button button-primary" type="submit"${disabled}>${demoMode ? "Preview is read-only" : "Add assessment"}</button>
         </form>` : emptyState("No assigned classes", "Assessment entry is only available to the teacher assigned to a section.")}</section>
       <section class="role-panel"><div class="role-toolbar"><div><span class="eyebrow-small">ASSESSMENT GRADEBOOK</span><h2>Record raw scores</h2></div><div class="role-filter-row">
         <label class="role-filter-label">Class<select data-role-change="grade-section">${classOptions(sectionId)}</select></label>
         <label class="role-filter-label">Assessment<select data-role-change="grade-assessment"><option value="">Choose assessment</option>${assessments.map((item) => `<option value="${escapeAttr(item.id)}"${item.id === assessmentId ? " selected" : ""}>${escapeHTML(item.category)} · ${escapeHTML(item.title)}</option>`).join("")}</select></label></div></div>
         ${assessment ? `<p class="role-inline-note">${escapeHTML(assessment.category)} · Maximum ${escapeHTML(assessment.max_points)} points · No total or final grade is computed.</p>
-          <form id="teacher-scores-form">${table(["Student", "Program", `Score (/${escapeHTML(assessment.max_points)})`, "Final-grade status"], scoreRows, "Raw assessment scores")}<button class="button button-primary" type="submit">Save raw scores</button></form>`
+          <form id="teacher-scores-form">${table(["Student", "Program", `Score (/${escapeHTML(assessment.max_points)})`, "Final-grade status"], scoreRows, "Raw assessment scores")}<button class="button button-primary" type="submit"${disabled}>${demoMode ? "Preview is read-only" : "Save raw scores"}</button></form>`
           : emptyState("Choose or create an assessment", "Raw scores are stored by assessment category. No official grade calculation is applied.")}</section>
     </div>`;
   }
@@ -604,9 +809,10 @@
   }
 
   function renderTeacherAnnouncements() {
+    const disabled = demoMode ? " disabled" : "";
     const announcementRows = teacherContext.announcements.map((announcement) => `<article class="role-announcement"><div><span class="eyebrow-small">${escapeHTML(sectionName(teacherContext.sections.find((section) => section.id === announcement.section_id) || {}))} · ${escapeHTML(announcement.status.toUpperCase())}</span><h3>${escapeHTML(announcement.title)}</h3><p>${escapeHTML(announcement.body)}</p></div><time>${escapeHTML(formatDate(announcement.created_at))}</time></article>`);
     return `<div class="role-page-stack"><section class="role-panel"><div class="role-panel-heading"><div><span class="eyebrow-small">CLASS COMMUNICATION</span><h2>Post an announcement</h2></div></div>
-      ${teacherContext.sections.length ? `<form class="role-form" id="teacher-announcement-form"><div class="role-form-grid"><label>Assigned class<select name="section_id" required>${classOptions()}</select></label><label>Publication state<select name="status"><option value="draft">Save draft</option><option value="published">Publish now</option></select></label><label class="role-form-full">Title<input name="title" maxlength="240" required></label><label class="role-form-full">Message<textarea name="body" maxlength="5000" rows="4" required></textarea></label></div><button class="button button-primary" type="submit">Save announcement</button><p class="role-inline-note">Published messages are visible only to students enrolled in that class. Drafts are visible to you and authorized administrators.</p></form>` : emptyState("No assigned classes", "Class announcements are available only for sections assigned to your account.")}</section>
+      ${teacherContext.sections.length ? `<form class="role-form" id="teacher-announcement-form"><div class="role-form-grid"><label>Assigned class<select name="section_id" required${disabled}>${classOptions()}</select></label><label>Publication state<select name="status"${disabled}><option value="draft">Save draft</option><option value="published">Publish now</option></select></label><label class="role-form-full">Title<input name="title" maxlength="240" required${disabled}></label><label class="role-form-full">Message<textarea name="body" maxlength="5000" rows="4" required${disabled}></textarea></label></div><button class="button button-primary" type="submit"${disabled}>${demoMode ? "Preview is read-only" : "Save announcement"}</button><p class="role-inline-note">${demoMode ? "This teacher preview is fictional and cannot publish messages." : "Published messages are visible only to students enrolled in that class. Drafts are visible to you and authorized administrators."}</p></form>` : emptyState("No assigned classes", "Class announcements are available only for sections assigned to your account.")}</section>
       <section class="role-panel"><div class="role-panel-heading"><div><span class="eyebrow-small">YOUR CLASS POSTS</span><h2>Announcements</h2></div></div>${announcementRows.length ? `<div class="role-announcement-list">${announcementRows.join("")}</div>` : emptyState("No class announcements", "Create a draft or publish an update for one of your assigned sections.")}</section></div>`;
   }
 
@@ -621,8 +827,8 @@
 
   function renderAccountSettings() {
     const grants = staffPermissions.map((grant) => `<li>${escapeHTML(grant.permission_code)}${grant.college_id ? " · scoped college" : " · global"}</li>`).join("");
-    return `<div class="role-profile-grid"><article class="role-panel">${profileCard("Account settings", "Appearance and session controls are available across the portal.")}<p>Choose light or dark mode using the control in the top bar. Your preference is saved in this browser.</p><button class="button button-secondary" type="button" data-action="sign-out">Sign out</button></article>
-      <article class="role-panel">${profileCard("Access scope", "Sensitive records are enforced by Supabase row-level security.")}${activeRole === "teacher" ? `<p>Your class access is determined by sections where your authenticated profile is the assigned instructor. Attendance and assessment writes are restricted to those sections.</p>` : grants ? `<ul class="role-permission-list">${grants}</ul>` : `<p>No administrative permissions are assigned. Ask an administrator to grant access to specific modules and, where appropriate, a college scope.</p>`}</article></div>`;
+    return `<div class="role-profile-grid"><article class="role-panel">${profileCard("Account settings", "Appearance and session controls are available across the portal.")}<p>Choose light or dark mode using the control in the top bar. Your preference is saved in this browser.</p><button class="button button-secondary" type="button" data-action="${demoMode ? "exit-demo-preview" : "sign-out"}">${demoMode ? "Exit demo preview" : "Sign out"}</button></article>
+      <article class="role-panel">${profileCard("Access scope", demoMode ? "A fictional interface preview with no connection to university records." : "Sensitive records are enforced by Supabase row-level security.")}${activeRole === "teacher" ? `<p>${demoMode ? "Sample teaching assignments and student information are fictional. All preview data is read-only." : "Your class access is determined by sections where your authenticated profile is the assigned instructor. Attendance and assessment writes are restricted to those sections."}</p>` : grants ? `<ul class="role-permission-list">${grants}</ul>` : `<p>No administrative permissions are assigned. Ask an administrator to grant access to specific modules and, where appropriate, a college scope.</p>`}</article></div>`;
   }
 
   function hasTeacherContext() {
@@ -881,6 +1087,11 @@
     if (activeRole === "student") return false;
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return false;
+    if (demoMode) {
+      event.preventDefault();
+      toast("The teacher preview is read-only. No records were changed.");
+      return true;
+    }
     const formData = new FormData(form);
     try {
       if (form.id === "teacher-attendance-form") {
@@ -1159,6 +1370,7 @@
     client = null;
     profile = null;
     activeRole = null;
+    demoMode = false;
     teacherContext = null;
     staffPermissions = [];
     currentModule = "Dashboard";
@@ -1166,6 +1378,7 @@
 
   window.BSUPortalRoleDashboards = Object.freeze({
     initialize,
+    initializeTeacherDemo,
     pageMap,
     navigationGroups,
     setupRoleShell,

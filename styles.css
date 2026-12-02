@@ -163,6 +163,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .topbar-rule { width: 1px; height: 28px; background: #e8ece8; }
 .action-wrap { position: relative; }
 .profile-button { display: flex; align-items: center; gap: 9px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.role-sign-out-button { flex: 0 0 auto; min-height: 34px; gap: 6px; padding: 0 9px; white-space: nowrap; }
+.role-sign-out-button .icon { width: 14px; height: 14px; }
+.role-sign-out-button[hidden] { display: none; }
 .avatar { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #d7e5d9; border-radius: 50%; background: #edf4ee; color: var(--forest); font-size: 10px; font-weight: 700; }
 .profile-copy { display: flex; flex-direction: column; gap: 2px; }
 .profile-copy strong { color: #39453d; font-size: 11px; font-weight: 700; }
@@ -417,6 +420,8 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
   .search-box.is-search-open kbd { display: grid; }
   .topbar-rule, .profile-copy, .profile-chevron { display: none; }
   .profile-button { padding: 0; }
+  .role-sign-out-button { width: 36px; min-width: 36px; padding: 0; }
+  .role-sign-out-button span { display: none; }
   .avatar { width: 32px; height: 32px; }
   .popover { position: fixed; top: 57px; right: 12px; width: min(310px, calc(100vw - 24px)); }
   .profile-popover { width: min(225px, calc(100vw - 24px)); }
@@ -1190,6 +1195,7 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .demo-entry-button:hover { background: #e8f0e9; }
 .login-demo-actions { margin-top: 8px; }
 .login-demo-actions[hidden] { display: none; }
+.teacher-demo-note { margin: 6px 0 0; color: #818c83; font-size: 8px; line-height: 1.45; text-align: center; }
 .request-account-button { display: block; padding: 0; margin: 11px auto 0; border: 0; background: transparent; color: #1c5a31; font-size: 9px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .request-account-button[hidden] { display: none; }
 .request-account-button:hover { color: #9a792e; }
@@ -1245,6 +1251,7 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 [data-theme="dark"] .login-panel-heading > p,
 [data-theme="dark"] .role-support-note,
 [data-theme="dark"] .demo-entry-note { color: #b6c1b8; }
+[data-theme="dark"] .teacher-demo-note { color: #b6c1b8; }
 [data-theme="dark"] .role-fieldset legend,
 [data-theme="dark"] .login-label { color: #d6e0d8; }
 [data-theme="dark"] .role-option-content { border-color: #3a4b3e; background: #202b24; color: #c2cec4; }

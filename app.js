@@ -35,6 +35,7 @@ const loginProviderNote = document.querySelector("#login-provider-note");
 const loginHeadingDescription = document.querySelector("#login-heading-description");
 const requestAccountButton = document.querySelector("#request-account-button");
 const demoEntryButton = document.querySelector("#open-demo-portal");
+const teacherDemoButton = document.querySelector("#open-teacher-demo");
 const demoDataStatus = document.querySelector("#demo-data-status");
 const loginDemoActions = document.querySelector(".login-demo-actions");
 const accountRequestDialog = document.querySelector("#account-request-dialog");
@@ -290,10 +291,12 @@ function showPasswordSetupForm() {
   loginHeadingDescription.textContent = "Create a password to secure your portal account.";
 }
 
-async function openRoleDashboard(profile) {
+async function openRoleDashboard(profile, teacherDemo = false) {
   const roleDashboards = window.BSUPortalRoleDashboards;
   if (!roleDashboards) throw new Error("The role dashboard module is not loaded.");
-  const roleState = await roleDashboards.initialize(supabaseClient, profile);
+  const roleState = teacherDemo
+    ? await roleDashboards.initializeTeacherDemo()
+    : await roleDashboards.initialize(supabaseClient, profile);
   roleRenderSequence += 1;
   activePortalRole = roleState.role;
   activePages = roleState.pages;
@@ -315,6 +318,26 @@ async function openRoleDashboard(profile) {
   window.history.replaceState({ moduleName: "Dashboard" }, "", `${window.location.pathname}${window.location.search}`);
   await renderModule(initialModule, false);
   window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+async function openTeacherDashboardDemo() {
+  try {
+    await openRoleDashboard(null, true);
+  } catch (error) {
+    console.error("Unable to open the teacher dashboard preview.", error);
+    showToast("The teacher dashboard preview could not be opened.");
+  }
+}
+
+function exitRoleDashboardDemo() {
+  roleRenderSequence += 1;
+  window.BSUPortalRoleDashboards?.resetStudentShell();
+  window.BSUPortalRoleDashboards?.clear();
+  activePortalRole = "student";
+  activePages = pages;
+  currentModule = "Dashboard";
+  showLoginForm();
+  returnToWelcome();
 }
 
 function showLoginForm() {
@@ -1412,6 +1435,8 @@ function handleClick(event) {
       downloadDemoStudentId();
     } else if (action.dataset.action === "sign-out") {
       void handlePortalSignOut();
+    } else if (action.dataset.action === "exit-demo-preview") {
+      exitRoleDashboardDemo();
     }
     return;
   }
@@ -1442,6 +1467,7 @@ systemThemeQuery.addEventListener("change", (event) => {
 
 loginForm.addEventListener("submit", handlePortalSignIn);
 document.querySelector("#open-demo-portal").addEventListener("click", openDemoPortal);
+teacherDemoButton.addEventListener("click", openTeacherDashboardDemo);
 document.querySelector("#supabase-sign-out").addEventListener("click", handlePortalSignOut);
 document.querySelector("#forgot-password-button").addEventListener("click", () => {
   passwordResetForm.reset();
