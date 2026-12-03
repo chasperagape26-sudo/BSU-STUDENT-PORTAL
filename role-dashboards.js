@@ -506,6 +506,7 @@
     document.querySelector("#profile-menu-name").textContent = profile.full_name || "Portal account";
     document.querySelector("#profile-menu-program").textContent = profile.department_name || profile.office_name || (activeRole === "teacher" ? "Teacher account" : "Faculty & Staff account");
     const roleSignOutButton = document.querySelector("#role-sign-out-button");
+    const sidebarSignOutButton = document.querySelector("#role-sidebar-sign-out");
     if (roleSignOutButton) {
       const label = demoMode ? "Exit preview" : "Log out";
       roleSignOutButton.hidden = activeRole !== "teacher";
@@ -513,6 +514,11 @@
       roleSignOutButton.setAttribute("aria-label", label);
       roleSignOutButton.title = label;
       roleSignOutButton.querySelector("span").textContent = label;
+    }
+    if (sidebarSignOutButton) {
+      sidebarSignOutButton.hidden = activeRole !== "teacher";
+      sidebarSignOutButton.dataset.action = demoMode ? "exit-demo-preview" : "sign-out";
+      sidebarSignOutButton.querySelector("span").textContent = demoMode ? "Exit preview" : "Log out";
     }
     const signOutButton = document.querySelector('#profile-popover [data-action="sign-out"], #profile-popover [data-action="exit-demo-preview"]');
     if (signOutButton) {
@@ -531,6 +537,7 @@
     document.querySelector(".prototype-banner").innerHTML = `<span class="prototype-indicator"></span><span><strong>DEMO DATA</strong> · Fictional student profile and records · Not connected to BSU systems</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`;
     document.querySelector(".notification-button").parentElement.hidden = false;
     document.querySelector("#role-sign-out-button").hidden = true;
+    document.querySelector("#role-sidebar-sign-out").hidden = true;
     const signOutButton = document.querySelector('#profile-popover [data-action="sign-out"], #profile-popover [data-action="exit-demo-preview"]');
     if (signOutButton) {
       signOutButton.dataset.action = "sign-out";

@@ -126,6 +126,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .sidebar-note p { margin: 0; color: #79837b; font-size: 10px; line-height: 1.55; }
 .sidebar-note strong { color: #49564d; font-weight: 600; }
 .settings-link { min-height: 39px; }
+.role-sidebar-sign-out { min-height: 39px; margin-top: 5px; border: 1px solid var(--line); color: var(--forest); }
+.role-sidebar-sign-out:hover { background: var(--sage); color: var(--deep); }
+.role-sidebar-sign-out[hidden] { display: none; }
 .sidebar-footer { padding: 15px 9px 0; color: #98a19b; font-size: 8px; font-weight: 700; letter-spacing: .8px; }
 .sidebar-footer span { margin: 0 2px; color: var(--gold); }
 .sidebar-close, .sidebar-scrim { display: none; }
