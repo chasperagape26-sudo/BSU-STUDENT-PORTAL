@@ -41,16 +41,18 @@ The additional migrations create these namespaced tables:
 - `20261202030000_campus_services_and_notifications.sql`: announcements, calendar events, service directory, document types/requests, notifications, notification preferences, and activity history.
 - `20261202040000_public_demo_dataset.sql`: a read-only public dataset table containing only the fictional student preview.
 - `20261202060000_role_dashboards.sql`: staff permission grants, teacher attendance and raw assessment tables, class announcements, and role-aware RLS/audit policies.
+- `20261203000000_teacher_data_integrity_hardening.sql`: validates attendance dates against the assigned meeting weekday and academic term, rejects future attendance, and prevents lowering an assessment maximum below an already-recorded score.
+- `20261203010000_teacher_integrity_timezone_and_locking.sql`: evaluates future attendance dates using Benguet local time and serializes score writes with assessment-maximum changes.
 
 Each domain migration enables RLS, limits student reads to their own records, and reserves official academic/financial writes for administrators or trusted server-side code. Student self-service writes are limited to contact details, account preferences, notification read state, and document requests. Payment records must only be written by a trusted server or administrator; never trust a browser-submitted payment status.
 
-No example college, course, grade, student, balance, or transaction is inserted. Populate authoritative records only after the university confirms the data source and an administrator verifies the accounts. The earlier profile migration is already recorded on the linked project; `supabase db push` will apply only the newer pending files.
+No example college, course, grade, student, balance, or transaction is inserted. Populate authoritative records only after the university confirms the data source and an administrator verifies the accounts. Check the linked project's migration history and dry-run plan before applying pending migrations.
 
 The role selected during registration is only a request. It cannot grant permissions. New accounts remain pending and cannot use university-ID sign-in until an administrator verifies the ID and activates the profile.
 
 ### Teacher and Faculty & Staff dashboards
 
-Apply the role-dashboard migration before signing in with a teacher or faculty/staff account. Teachers receive access only to sections whose `instructor_user_id` is their authenticated profile. The migration adds attendance and raw assessment tables because the existing schema had neither; raw assessment scores are not converted into course totals or final grades. The university's official grading rules must be confirmed before any grade calculation is introduced.
+Apply the role-dashboard migration before signing in with a teacher or faculty/staff account. Teachers receive access only to sections whose `instructor_user_id` is their authenticated profile. The migration adds attendance and raw assessment tables because the existing schema had neither; raw assessment scores are not converted into course totals or final grades. Database triggers also ensure an attendance meeting belongs to its section, its date falls on the scheduled weekday within the academic term and is not in the future in Benguet local time, and an assessment maximum cannot be lowered below an existing score. Score writes are serialized with assessment-maximum changes. The university's official grading rules must be confirmed before any grade calculation is introduced.
 
 The login screen also offers an **Explore Teacher Dashboard Preview** with fictional sample classes, students, schedules, attendance, raw scores, announcements, and academic activities. It is read-only, does not authenticate a user, and does not read or write Supabase data.
 
@@ -78,7 +80,7 @@ supabase start
 supabase db reset
 ```
 
-For the linked hosted project, first apply pending migrations with `supabase db push`, then run the contents of `supabase/seed.sql` in that project's Supabase SQL Editor. The migration `20261202050000_multiple_public_demo_datasets.sql` explicitly permits both demo dataset keys. The CLI's local seed configuration does not automatically seed a hosted database. Do not run `supabase db reset` against a hosted project.
+For the linked hosted project, first review pending hosted migrations with `supabase migration list --remote` and `supabase db push --remote --dry-run` before applying them with `supabase db push --remote`. Then run the contents of `supabase/seed.sql` in that project's Supabase SQL Editor. The migration `20261202050000_multiple_public_demo_datasets.sql` explicitly permits both demo dataset keys. The CLI's local seed configuration does not automatically seed a hosted database. Do not run `supabase db reset` against a hosted project.
 
 After the demo migrations and seed are applied, the portal fetches the active payload using the browser's publishable key. Authenticated `DEMO-2026-001` and `DEMO-2026-002` profiles open their matching datasets; other accounts do not fall back to Alexandra's fictional record. The public demo entry loads `DEMO-2026-001`. The demo entry remains disabled and displays an unavailable status if Supabase is unconfigured, the migration is missing, or the default dataset is not seeded; it does not fall back to bundled student data.
 
@@ -162,7 +164,7 @@ Use `teacher` or `faculty_staff` only after verifying the appropriate role. A de
 - Password recovery is handled by Supabase Auth: users request a recovery email, choose a password from the verified recovery session, then return to university-ID sign-in.
 - The role selector is checked against the administrator-assigned profile role; it does not grant a role.
 - The student demo remains a separate fictional preview fetched from its dedicated public dataset. Academic modules do not read official academic or finance tables yet; the domain migrations provide database structure and access policies only.
-- Teacher and staff dashboards read/write authoritative role data only after `20261202060000_role_dashboards.sql` is applied and trusted assignments or permission grants exist. The migration has not been applied by this code change.
+- Teacher and staff dashboards read/write authoritative role data only after the role-dashboard and teacher-integrity migrations are applied and trusted assignments or permission grants exist. Applying migrations to a hosted project is a separate deployment step.
 - Attendance and assessment scores have tables and RLS, but no real course data or test teacher account has been provisioned. Grades are stored as raw assessment scores only; no official calculation is configured.
 - The database structure does not itself configure ID-to-email sign-in, deploy the Edge Function, provision accounts, or synchronize student information systems.
 - Before using real student records, validate this starter schema and its RLS policies with the university's database/security administrators, then configure ID verification, data retention, rate limits, CAPTCHA, and any required official integrations.
