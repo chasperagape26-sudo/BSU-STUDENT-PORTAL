@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=teacher-logout-02">
+    <link rel="stylesheet" href="styles.css?v=phase3-attendance-02">
   </head>
   <body>
     <a class="skip-link" href="#welcome-heading" id="skip-link">Skip to content</a>
@@ -260,6 +260,9 @@
           <button class="nav-link" type="button" data-module="Class schedule">
             <svg class="icon"><use href="#i-calendar"></use></svg><span>Class schedule</span>
           </button>
+          <button class="nav-link" type="button" data-module="Attendance">
+            <svg class="icon"><use href="#i-check"></use></svg><span>Attendance</span>
+          </button>
           <button class="nav-link" type="button" data-module="Grades">
             <svg class="icon"><use href="#i-chart"></use></svg><span>Grades</span>
           </button>
@@ -323,7 +326,7 @@
                 <svg class="icon"><use href="#i-bell"></use></svg><span class="notification-dot"></span>
               </button>
               <section class="popover notification-popover" id="notification-popover" aria-label="Notifications" hidden>
-                  <div class="popover-heading"><div><strong>Notifications</strong><span>DEMO DATA · Alexandra Mae Santos</span></div><button class="popover-action" type="button" data-action="mark-all-read">Mark all read</button></div>
+                  <div class="popover-heading"><div><strong>Notifications</strong><span id="notification-popover-subtitle">DEMO DATA · Alexandra Mae Santos</span></div><button class="popover-action" type="button" data-action="mark-all-read">Mark all read</button></div>
                   <div class="notification-popover-list" id="notification-popover-list"></div>
                   <button class="popover-public-link" type="button" data-module="Notifications">View all notifications <svg class="icon"><use href="#i-chevron"></use></svg></button>
               </section>
@@ -488,7 +491,8 @@
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js?v=setup-01"></script>
-    <script src="role-dashboards.js?v=teacher-logout-02"></script>
-    <script src="app.js?v=teacher-logout-02"></script>
+    <script src="role-dashboards.js?v=phase3-attendance-03"></script>
+    <script src="student-live.js?v=phase3-attendance-03"></script>
+    <script src="app.js?v=phase3-attendance-02"></script>
   </body>
 </html>

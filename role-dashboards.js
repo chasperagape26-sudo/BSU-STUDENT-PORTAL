@@ -96,11 +96,31 @@
     return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
   }
 
-  function localDateValue(date = new Date()) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+  function manilaDateParts(date = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Manila",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(date);
+    const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return { year: Number(map.year), month: Number(map.month), day: Number(map.day) };
+  }
+
+  function manilaDateValue(date = new Date()) {
+    const { year, month, day } = manilaDateParts(date);
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
+
+  function manilaWeekday(date = new Date()) {
+    const { year, month, day } = manilaDateParts(date);
+    return new Date(Date.UTC(year, month - 1, day)).getUTCDay() || 7;
+  }
+
+  function isoWeekdayForDateString(dateString) {
+    const [year, month, day] = String(dateString || "").split("-").map(Number);
+    if (!year || !month || !day) return 0;
+    return new Date(Date.UTC(year, month - 1, day)).getUTCDay() || 7;
   }
 
   function formatTime(value) {
@@ -390,7 +410,7 @@
       { id: "demo-meeting-313-wed", section_id: "demo-section-313", weekday: 3, starts_at: "13:00:00", ends_at: "14:30:00", room: "CIS 301" },
       { id: "demo-meeting-313-fri", section_id: "demo-section-313", weekday: 5, starts_at: "13:00:00", ends_at: "14:30:00", room: "CIS 301" }
     ];
-    const todayWeekday = new Date().getDay() || 7;
+    const todayWeekday = manilaWeekday();
     const todaysAttendance = meetings
       .filter((meeting) => meeting.weekday === todayWeekday)
       .flatMap((meeting) => enrollmentCourses
@@ -401,13 +421,11 @@
           section_id: meeting.section_id,
           student_user_id: row.enrollment.student_user_id,
           class_meeting_id: meeting.id,
-          session_date: localDateValue(),
+          session_date: manilaDateValue(),
           status: index === 0 ? "present" : "late",
           updated_at: demoDateOffset(0, 12)
         })));
-    const previousWeek = new Date();
-    previousWeek.setDate(previousWeek.getDate() - 7);
-    const previousWeekDate = localDateValue(previousWeek);
+    const previousWeekDate = manilaDateValue(new Date(Date.now() - 7 * 86400000));
     const attendanceHistory = meetings.flatMap((meeting) => enrollmentCourses
       .filter((row) => row.section_id === meeting.section_id)
       .slice(0, 3)
@@ -500,7 +518,7 @@
       ? `<span class="prototype-indicator"></span><span><strong>FICTIONAL TEACHER PREVIEW</strong> · Sample records · Read only · Not connected to BSU systems.</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`
       : `<span class="prototype-indicator"></span><span><strong>AUTHORIZED ROLE VIEW</strong> · Data is loaded from Supabase and restricted by your account permissions.</span><a href="https://bsu.edu.ph/" target="_blank" rel="noreferrer">Visit official BSU website ${icon("arrow-up-right")}</a>`;
     document.querySelector(".notification-button").parentElement.hidden = true;
-    document.querySelector("#profile-avatar").textContent = profile.full_name.split(/\s+/).map((part) => part[0] || "").join("").slice(0, 2).toUpperCase();
+    document.querySelector("#profile-avatar").textContent = (profile.full_name || "Portal").split(/\s+/).map((part) => part[0] || "").join("").slice(0, 2).toUpperCase();
     document.querySelector("#profile-name").textContent = profile.full_name || "Portal account";
     document.querySelector("#profile-id").textContent = profile.university_id || "Verified account";
     document.querySelector("#profile-menu-name").textContent = profile.full_name || "Portal account";
@@ -509,14 +527,14 @@
     const sidebarSignOutButton = document.querySelector("#role-sidebar-sign-out");
     if (roleSignOutButton) {
       const label = demoMode ? "Exit preview" : "Log out";
-      roleSignOutButton.hidden = activeRole !== "teacher";
+      roleSignOutButton.hidden = false;
       roleSignOutButton.dataset.action = demoMode ? "exit-demo-preview" : "sign-out";
       roleSignOutButton.setAttribute("aria-label", label);
       roleSignOutButton.title = label;
       roleSignOutButton.querySelector("span").textContent = label;
     }
     if (sidebarSignOutButton) {
-      sidebarSignOutButton.hidden = activeRole !== "teacher";
+      sidebarSignOutButton.hidden = false;
       sidebarSignOutButton.dataset.action = demoMode ? "exit-demo-preview" : "sign-out";
       sidebarSignOutButton.querySelector("span").textContent = demoMode ? "Exit preview" : "Log out";
     }
@@ -552,7 +570,7 @@
     document.querySelectorAll(".nav-caption-spaced")[0].textContent = "CAMPUS";
     const studentGroups = [
       ["Dashboard", "grid"], ["Student profile", "user"], ["Enrollment", "book"],
-      ["Academic records", "file"], ["Class schedule", "calendar"], ["Grades", "chart"],
+      ["Academic records", "file"], ["Class schedule", "calendar"], ["Attendance", "check"], ["Grades", "chart"],
       ["Assessment & payments", "wallet"]
     ];
     const campusGroups = [
@@ -637,14 +655,14 @@
   }
 
   function renderTeacherDashboard() {
-    const todayWeekday = new Date().getDay() || 7;
+    const todayWeekday = manilaWeekday();
     const todayMeetings = teacherContext.meetings.filter((meeting) => meeting.weekday === todayWeekday);
     const assignedStudents = new Set(teacherContext.enrollmentCourses.map((item) => item.enrollment.student_user_id));
     const pendingGrades = teacherContext.enrollmentCourses.filter((item) => {
       const grade = teacherContext.gradeRecords.get(item.id);
       return !grade || grade.status !== "posted";
     }).length;
-    const todayDate = localDateValue();
+    const todayDate = manilaDateValue();
     const todayAttendance = new Set(teacherContext.attendance
       .filter((item) => item.session_date === todayDate)
       .map((item) => `${item.section_id}:${item.student_user_id}:${item.class_meeting_id}`));
@@ -725,7 +743,7 @@
   }
 
   function attendanceDate() {
-    return selection.attendanceDate || localDateValue();
+    return selection.attendanceDate || manilaDateValue();
   }
 
   function attendanceRecordMap(sectionId, meetingId, date) {
@@ -735,12 +753,13 @@
   }
 
   function renderTeacherAttendance() {
-    const todayWeekday = new Date().getDay() || 7;
+    const todayWeekday = manilaWeekday();
     const todayMeeting = demoMode ? teacherContext.meetings.find((meeting) => meeting.weekday === todayWeekday) : null;
     const sectionId = selection.attendanceSectionId || todayMeeting?.section_id || teacherContext.sections[0]?.id || "";
     const meetings = sectionId ? sectionMeetings(sectionId) : [];
     const meetingId = selection.attendanceMeetingId || meetings.find((meeting) => meeting.weekday === todayWeekday)?.id || meetings[0]?.id || "";
     const date = attendanceDate();
+    const manilaToday = manilaDateValue();
     const existing = attendanceRecordMap(sectionId, meetingId, date);
     const roster = sectionId ? sectionStudents(sectionId) : [];
     const rowsHTML = roster.map((student) => {
@@ -756,7 +775,7 @@
         ${teacherContext.sections.length ? `<form class="role-form" id="teacher-attendance-form">
           <div class="role-form-grid"><label>Class section<select name="section_id" data-role-change="attendance-section" required>${classOptions(sectionId)}</select></label>
             <label>Class session<select name="class_meeting_id" data-role-change="attendance-meeting" required>${meetings.map((meeting) => `<option value="${escapeAttr(meeting.id)}"${meeting.id === meetingId ? " selected" : ""}>${escapeHTML(weekdays[meeting.weekday - 1])} · ${escapeHTML(formatTime(meeting.starts_at))}–${escapeHTML(formatTime(meeting.ends_at))} · ${escapeHTML(meeting.room || "Room not assigned")}</option>`).join("")}</select></label>
-            <label>Session date<input type="date" name="session_date" data-role-change="attendance-date" value="${escapeAttr(date)}" required></label></div>
+            <label>Session date (Asia/Manila)<input type="date" name="session_date" data-role-change="attendance-date" value="${escapeAttr(date)}" max="${escapeAttr(manilaToday)}" required></label></div>
           ${meetings.length ? `<p class="role-inline-note">${demoMode ? "Fictional sample attendance is shown for preview only. Changes are disabled." : "Only students enrolled in this assigned section are listed. Leave a student as “Not marked” to keep the record pending."}</p>
             ${table(["Student", "Program", "Attendance"], rowsHTML, "Attendance roster")}
             <button class="button button-primary" type="submit"${roster.length && !demoMode ? "" : " disabled"}>${demoMode ? "Preview is read-only" : "Save attendance"}</button>` : emptyState("No sessions configured", demoMode ? "This sample section has no class meetings." : "This section has no class-meeting record in Supabase.")}</form>` : emptyState("No assigned classes", "Attendance access is limited to sections assigned to your authenticated teacher profile.")}</section>
@@ -798,12 +817,27 @@
 
   function renderTeacherStudents() {
     const sectionId = selection.studentSectionId || "";
-    const students = sectionId
-      ? sectionStudents(sectionId)
-      : [...new Map(teacherContext.sections.flatMap((section) => sectionStudents(section.id)).map((student) => [student.studentUserId, student])).values()];
+    const rosterByStudent = new Map();
+    const targetSections = sectionId
+      ? teacherContext.sections.filter((section) => section.id === sectionId)
+      : teacherContext.sections;
+    targetSections.forEach((section) => {
+      const label = sectionName(section);
+      sectionStudents(section.id).forEach((student) => {
+        const existing = rosterByStudent.get(student.studentUserId);
+        if (existing) {
+          if (!existing.assignedSections.includes(label)) existing.assignedSections.push(label);
+        } else {
+          rosterByStudent.set(student.studentUserId, { ...student, assignedSections: [label] });
+        }
+      });
+    });
+    const students = [...rosterByStudent.values()]
+      .sort((left, right) => (left.profile?.full_name || "").localeCompare(right.profile?.full_name || ""));
     const studentRows = students.map((student) => {
       const record = student.record;
-      return `<tr class="searchable" data-searchable="${escapeAttr(`${student.profile?.full_name || ""} ${student.profile?.university_id || ""} ${teacherContext.programs.get(record?.program_id)?.name || ""} ${teacherContext.colleges.get(record?.college_id)?.name || ""}`)}"><td data-label="Student"><strong>${escapeHTML(student.profile?.full_name || "Profile unavailable")}</strong><small>${escapeHTML(student.profile?.university_id || "ID not available")}</small></td><td data-label="Program">${escapeHTML(teacherContext.programs.get(record?.program_id)?.name || "—")}</td><td data-label="College">${escapeHTML(teacherContext.colleges.get(record?.college_id)?.name || "—")}</td><td data-label="Year">${record?.year_level ? `Year ${record.year_level}` : "—"}</td><td data-label="Enrollment">${statusBadge(student.enrollmentCourse.enrollment.status)}</td><td data-label="Assigned class">${escapeHTML(sectionName(teacherContext.sections.find((section) => section.id === student.enrollmentCourse.section_id) || {}))}</td></tr>`;
+      const assignedClasses = student.assignedSections.join(", ");
+      return `<tr class="searchable" data-searchable="${escapeAttr(`${student.profile?.full_name || ""} ${student.profile?.university_id || ""} ${teacherContext.programs.get(record?.program_id)?.name || ""} ${teacherContext.colleges.get(record?.college_id)?.name || ""} ${assignedClasses}`)}"><td data-label="Student"><strong>${escapeHTML(student.profile?.full_name || "Profile unavailable")}</strong><small>${escapeHTML(student.profile?.university_id || "ID not available")}</small></td><td data-label="Program">${escapeHTML(teacherContext.programs.get(record?.program_id)?.name || "—")}</td><td data-label="College">${escapeHTML(teacherContext.colleges.get(record?.college_id)?.name || "—")}</td><td data-label="Year">${record?.year_level ? `Year ${record.year_level}` : "—"}</td><td data-label="Enrollment">${statusBadge(student.enrollmentCourse.enrollment.status)}</td><td data-label="Assigned class">${escapeHTML(assignedClasses)}</td></tr>`;
     });
     return `<div class="role-page-stack"><section class="role-panel"><div class="role-toolbar"><div><span class="eyebrow-small">ASSIGNED CLASS ROSTERS</span><h2>Students</h2></div><label class="role-filter-label">Class section<select data-role-change="student-section"><option value="">All my classes</option>${classOptions(sectionId)}</select></label></div>
       <p class="role-inline-note">Only students currently enrolled in one of your assigned sections are included. Contact details and unrelated records are not shown.</p>
@@ -1017,7 +1051,7 @@
 
   async function renderStaffAnnouncements() {
     const announcements = await rows(client.from("bsu_portal_announcements").select("id,category,title,summary,body,status,target_role,target_college_id,target_program_id,published_at,expires_at,created_by,created_at").order("created_at", { ascending: false }), "Could not load announcements in your permission scope");
-    const announcementRows = announcements.map((item) => `<tr><td data-label="Announcement"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.category)}</small></td><td data-label="Audience">${escapeHTML(item.target_role || "All authorized roles")}</td><td data-label="Status">${statusBadge(item.status)}</td><td data-label="Published">${escapeHTML(formatDate(item.published_at))}</td><td data-label="Actions"><form class="role-inline-action-form" data-role-form="announcement-status"><input type="hidden" name="announcement_id" value="${escapeAttr(item.id)}"><button class="button button-secondary button-small" name="status" value="draft" type="submit">Draft</button><button class="button button-primary button-small" name="status" value="published" type="submit">Publish</button><button class="button button-secondary button-small" name="status" value="archived" type="submit">Archive</button></form></td></tr>`);
+    const announcementRows = announcements.map((item) => `<tr><td data-label="Announcement"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.category)}</small></td><td data-label="Audience">${escapeHTML(item.target_role || "All authorized roles")}</td><td data-label="Status">${statusBadge(item.status)}</td><td data-label="Published">${escapeHTML(formatDate(item.published_at))}</td><td data-label="Actions"><form class="role-inline-action-form" data-role-form="announcement-status"><input type="hidden" name="announcement_id" value="${escapeAttr(item.id)}"><input type="hidden" name="published_at" value="${escapeAttr(item.published_at || "")}"><button class="button button-secondary button-small" name="status" value="draft" type="submit">Draft</button><button class="button button-primary button-small" name="status" value="published" type="submit">Publish</button><button class="button button-secondary button-small" name="status" value="archived" type="submit">Archive</button></form></td></tr>`);
     const colleges = await rows(client.from("bsu_portal_colleges").select("id,name").eq("is_active", true).order("name"), "Could not load announcement audiences");
     const programs = await rows(client.from("bsu_portal_programs").select("id,name,college_id").eq("is_active", true).order("name"), "Could not load program audiences");
     const scopedColleges = colleges.filter((college) => hasPermissionForCollege("announcements.manage", college.id));
@@ -1106,6 +1140,14 @@
         const sectionId = String(formData.get("section_id"));
         const meetingId = String(formData.get("class_meeting_id"));
         const sessionDate = String(formData.get("session_date"));
+        const selectedMeeting = teacherContext.meetings.find((item) => item.id === meetingId && item.section_id === sectionId);
+        if (!selectedMeeting) throw new Error("Choose a valid class session for this section.");
+        if (sessionDate > manilaDateValue()) {
+          throw new Error("Attendance date cannot be in the future (Asia/Manila).");
+        }
+        if (isoWeekdayForDateString(sessionDate) !== selectedMeeting.weekday) {
+          throw new Error(`Attendance date must fall on ${weekdays[selectedMeeting.weekday - 1]} to match the selected class session.`);
+        }
         const attendanceRows = [...form.querySelectorAll("select[name^='attendance:']")]
           .filter((select) => select.value)
           .map((select) => ({
@@ -1133,7 +1175,7 @@
           title: values.title.trim(),
           category: values.category.trim(),
           max_points: Number(values.max_points),
-          due_at: values.due_at ? new Date(`${values.due_at}T23:59:00`).toISOString() : null,
+          due_at: values.due_at ? new Date(`${values.due_at}T23:59:00+08:00`).toISOString() : null,
           created_by: profile.id
         };
         const { error } = await client.from("bsu_portal_section_assessments").insert(payload);
@@ -1242,10 +1284,13 @@
         event.preventDefault();
         const status = event.submitter?.value;
         if (!["draft", "published", "archived"].includes(status)) throw new Error("Choose a supported announcement status.");
-        const { error } = await client.from("bsu_portal_announcements").update({
-          status,
-          published_at: status === "published" ? new Date().toISOString() : null
-        }).eq("id", formData.get("announcement_id"));
+        const existingPublishedAt = String(formData.get("published_at") || "").trim();
+        const payload = status === "published"
+          ? { status, published_at: existingPublishedAt || new Date().toISOString() }
+          : { status };
+        const { error } = await client.from("bsu_portal_announcements")
+          .update(payload)
+          .eq("id", formData.get("announcement_id"));
         if (error) throw error;
         toast(`Announcement ${status}.`);
         await rerender();
@@ -1305,19 +1350,32 @@
     return false;
   }
 
+  function applyRoleFilterInput(filter) {
+    if (!filter) return false;
+    const collegeRows = document.querySelectorAll("#module-content tr[data-college], .role-dashboard tr[data-college]");
+    if (collegeRows.length) {
+      applyStaffFilters();
+      return true;
+    }
+    const query = filter.value.trim().toLocaleLowerCase();
+    document.querySelectorAll("#module-content .searchable, .role-dashboard .searchable").forEach((row) => {
+      row.hidden = Boolean(query && !(row.dataset.searchable || "").toLocaleLowerCase().includes(query));
+    });
+    return true;
+  }
+
+  function handleInput(event) {
+    if (!activeRole) return false;
+    const filter = event.target.closest("[data-role-filter]");
+    return applyRoleFilterInput(filter);
+  }
+
   function handleChange(event, rerender) {
     if (!activeRole) return false;
     const control = event.target.closest("[data-role-change]");
     if (!control) {
       const filter = event.target.closest("[data-role-filter]");
-      if (filter) {
-        const query = filter.value.trim().toLocaleLowerCase();
-        document.querySelectorAll(".role-dashboard .searchable").forEach((row) => {
-          row.hidden = query && !row.dataset.searchable.toLocaleLowerCase().includes(query);
-        });
-        return true;
-      }
-      return false;
+      return applyRoleFilterInput(filter);
     }
     const roleChange = control.dataset.roleChange;
     if (roleChange === "attendance-section") {
@@ -1354,12 +1412,12 @@
     const college = document.querySelector('[data-role-change="staff-college"]')?.value || "";
     const year = document.querySelector('[data-role-change="staff-year"]')?.value || "";
     const query = document.querySelector("[data-role-filter]")?.value.trim().toLocaleLowerCase() || "";
-    document.querySelectorAll(".role-dashboard tr[data-college]").forEach((row) => {
+    document.querySelectorAll("#module-content tr[data-college], .role-dashboard tr[data-college]").forEach((row) => {
       row.hidden = Boolean(
         (program && row.dataset.program !== program)
         || (college && row.dataset.college !== college)
         || (year && row.dataset.year !== year)
-        || (query && !row.dataset.searchable.toLocaleLowerCase().includes(query))
+        || (query && !(row.dataset.searchable || "").toLocaleLowerCase().includes(query))
       );
     });
   }
@@ -1393,6 +1451,7 @@
     render,
     handleSubmit,
     handleClick,
+    handleInput,
     handleChange,
     showError,
     currentRole,

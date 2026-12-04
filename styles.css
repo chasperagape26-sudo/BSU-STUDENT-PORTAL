@@ -224,6 +224,9 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .status-layout { position: relative; z-index: 1; display: grid; grid-template-columns: 126px minmax(0, 1fr) 118px; align-items: center; gap: 18px; min-height: 210px; }
 .status-id-portrait { width: 126px; margin: 0; padding: 4px; overflow: hidden; border: 1px solid rgb(228 198 112 / 55%); border-radius: 8px; background: rgb(255 255 255 / 5%); text-align: center; }
 .status-id-portrait img { display: block; width: 100%; height: auto; aspect-ratio: 146 / 205; border-radius: 4px; object-fit: cover; }
+.status-id-portrait-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; aspect-ratio: 146 / 205; border-radius: 4px; background: linear-gradient(160deg, #1b4d34, #123b2a); color: #f0d998; }
+.status-id-portrait-fallback span { font-family: Manrope, sans-serif; font-size: clamp(18px, 2.5vw, 28px); font-weight: 800; letter-spacing: 1px; }
+.status-id-portrait-fallback small { font-size: 6px; font-weight: 700; letter-spacing: 1px; color: rgb(240 217 152 / 78%); }
 .status-id-portrait figcaption { padding: 5px 0 2px; color: #f0d998; font-size: 6px; font-weight: 700; letter-spacing: .55px; white-space: nowrap; }
 .status-copy { padding: 11px 0 12px; }
 .status-label { margin: 0 0 5px; color: #c6d6c9; font-size: 8px; font-weight: 700; letter-spacing: 1.25px; }
@@ -650,6 +653,10 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .module-card-wide { grid-column: 1 / -1; }
 .module-card-heading { min-height: 0; margin-bottom: 13px; }
 .module-stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.attendance-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+.attendance-scope-note { margin: 0 0 12px; color: var(--text-secondary); font-size: 9px; line-height: 1.5; }
+.attendance-history-card { min-width: 0; }
+.attendance-empty { margin-top: 8px; }
 .module-stat { display: flex; align-items: flex-start; flex-direction: column; min-width: 0; gap: 5px; padding: 13px; border: 1px solid #e7ece8; border-radius: 7px; background: #fff; }
 .module-stat > small { color: #8b978e; font-size: 7px; font-weight: 700; letter-spacing: .85px; }
 .module-stat > strong { color: var(--deep); font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; line-height: 1.3; }
@@ -695,6 +702,9 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 .demo-id-card-header small { color: #e6d49f; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
 .demo-id-card-content { display: grid; grid-template-columns: minmax(95px, 30%) minmax(0, 1fr); align-items: stretch; gap: clamp(12px, 3vw, 24px); padding: 18px 20px; }
 .demo-id-photo { display: block; width: 100%; height: 100%; min-height: 205px; max-height: 248px; border: 2px solid #d4a843; border-radius: 7px; background: #eaf1eb; object-fit: cover; object-position: center top; }
+.demo-id-photo-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(160deg, #1b4d34, #123b2a); color: #f0d998; text-align: center; }
+.demo-id-photo-fallback span { font-family: Manrope, sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: 1.5px; }
+.demo-id-photo-fallback small { font-size: 8px; font-weight: 700; letter-spacing: 1.4px; color: rgb(240 217 152 / 80%); }
 .demo-id-details { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 9px; }
 .demo-id-label, .demo-id-field small { color: #78847b; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
 .demo-id-number { color: #14532d; font-family: Manrope, sans-serif; font-size: clamp(14px, 2vw, 20px); letter-spacing: .4px; overflow-wrap: anywhere; }
@@ -807,6 +817,7 @@ h1 { margin: 8px 0 4px; color: var(--deep); font-family: Manrope, sans-serif; fo
 @media (max-width: 900px) {
   .announcement-list { grid-template-columns: 1fr; }
   .document-layout { grid-template-columns: 1fr; }
+  .attendance-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 680px) {
