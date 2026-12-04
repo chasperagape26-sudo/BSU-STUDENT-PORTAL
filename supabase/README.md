@@ -90,7 +90,11 @@ In Supabase Authentication settings:
 
 1. Enable the Email provider; it is the underlying Supabase credential for university-ID sign-in.
 2. Set the site URL and redirect URLs for the deployed portal and your local development server.
-3. Keep email confirmation enabled for self-registration and configure Auth rate limits/CAPTCHA before public launch.
+3. Keep email confirmation enabled for self-registration and configure Supabase Auth rate limits before public launch.
+
+The sign-in Edge Function is intentionally callable before a user has a JWT (`verify_jwt = false`). It checks exact `ALLOWED_ORIGINS`, validates JSON input, limits request bodies to 8 KiB, returns generic credential failures, and marks JSON responses `no-store`. The origin check is a browser CORS control, not authentication or rate limiting; non-browser clients can call the endpoint directly. The function does not provide distributed per-IP throttling. Configure effective Auth/platform rate controls before public use.
+
+CAPTCHA is not wired into the current login form or Edge Function. Do not make CAPTCHA mandatory in Supabase Auth until a selected provider's client token is collected and forwarded to the Auth sign-in request; otherwise legitimate sign-ins will fail.
 
 The sign-in screen's **Forgot password?** action sends a Supabase Auth recovery email. Add the portal origin to Auth's redirect URL allowlist and configure a production SMTP provider so recovery emails reliably reach account holders. The link returns to the portal, where the verified recovery session can set a new password; users then sign in with their university ID and new password. Reset requests use a generic response and do not reveal whether an email is registered.
 
@@ -121,7 +125,7 @@ Do not add `SUPABASE_SERVICE_ROLE_KEY` to Vercel or expose it through the API ro
 
 ## 6. Create an administrator and approve accounts
 
-Create the first administrator in Supabase Authentication (for example, invite the administrator's email). Add `{"portal_source":"bsu-student-portal","full_name":"Administrator Name"}` as that user's **user metadata** so the trigger creates a pending portal profile. Find that user's Auth UUID, then run this once in the SQL Editor:
+Create the first administrator in Supabase Authentication (for example, invite the administrator's email). The Auth-user trigger runs only when the Auth user is inserted, and only creates a profile when `portal_source: "bsu-student-portal"` is present in user metadata at that time. If the Dashboard invitation cannot supply that metadata before insertion, adding it afterward will not rerun the trigger; an authorized administrator must create the matching profile through the SQL Editor using the exact Auth UUID. Then activate that user's profile as administrator using the SQL Editor:
 
 ```sql
 update public.bsu_portal_profiles
@@ -129,7 +133,7 @@ set role = 'admin', status = 'active'
 where id = 'AUTH_USER_UUID';
 ```
 
-For an invited student/staff account, add the same `portal_source` marker to its user metadata, then use the Auth UUID and verified university ID to set its profile:
+For an invited student/staff account, use the same metadata-at-creation rule. If the trigger created a pending profile, use the Auth UUID and verified university ID to set its profile:
 
 ```sql
 update public.bsu_portal_profiles
@@ -156,6 +160,16 @@ where user_id = 'AUTH_USER_UUID';
 ```
 
 Use `teacher` or `faculty_staff` only after verifying the appropriate role. A denied request should remain inactive; set its request status to `denied`. University IDs are normalized to uppercase. A profile with a pending or suspended status cannot sign in.
+
+### Prepare one dedicated test student
+
+1. Prefer a non-production Supabase project. Use a controlled test email and a university-approved, unique test ID. Do not reuse either demo ID or another student's identity.
+2. Use the portal's **Request an account** form when self-registration is enabled. It creates the Auth user with the metadata required by the trigger and leaves the resulting profile/request pending. Complete email confirmation if required. Alternatively, an authorized administrator can invite the account and provision its profile through the trusted administrative path above.
+3. Have an authorized administrator verify the request and confirm the test ID is reserved for this purpose. Assign `role = 'student'`, the verified `university_id`, and `status = 'active'` only after review. Check for an existing profile using that university ID before assignment.
+4. Create `bsu_portal_student_records` through a trusted administrator/backend process, setting `user_id` to the exact Auth/profile UUID. The table grants students select and contact-update access, not row insertion. Its other columns are optional, but any college/program references must point to existing, matching records.
+5. A newly provisioned account with no student record or academic data can authenticate but will have limited live data. To test populated attendance, use valid, authorized enrollment/course/section/meeting records and have an authorized teacher create attendance through the existing workflow. No student, enrollment, or attendance test records are supplied by the seed.
+6. Confirm the Edge Function is deployed, its server-only secrets are configured, and the local/deployed portal origin is explicitly allowlisted. Sign in with the approved university ID and the password established through registration/invitation. Verify the account remains a student and can read only its own records.
+7. After testing, have an authorized administrator suspend or remove the test account and its test-only records according to the project's retention process.
 
 ## 7. Current boundaries
 
